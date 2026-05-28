@@ -1,0 +1,19 @@
+---
+interface Props {
+  rotate?: number;
+  arrow?: 'left' | 'right' | 'up' | 'down' | 'none';
+}
+
+const { rotate = -3, arrow = 'none' } = Astro.props;
+---
+
+<div
+  class="handnote inline-flex items-center gap-2"
+  style={`transform: rotate(${rotate}deg); transform-origin: left center;`}
+>
+  {arrow === 'left' && <span class="text-xl">↶</span>}
+  {arrow === 'up' && <span class="text-xl">↑</span>}
+  <span><slot /></span>
+  {arrow === 'right' && <span class="hand-arrow"></span>}
+  {arrow === 'down' && <span class="text-xl">↓</span>}
+</div>

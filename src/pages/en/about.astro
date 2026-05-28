@@ -1,0 +1,82 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { useTranslations } from '../../i18n/utils';
+import { SITE } from '../../consts';
+import { SIMONETTA_PORTRAIT } from '../../lib/placeholders';
+import { getAllContent, getContent } from '../../lib/content';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+const content = await getAllContent();
+const aboutKicker = getContent(content, 'about.kicker', lang, 'Creative from the start');
+const aboutIntro = getContent(content, 'about.intro_paragraph', lang,
+  'Welcome to my "creative home", a place where, as always, we create with our hands and our imagination.');
+const aboutClosing = getContent(content, 'about.closing', lang, 'Thank you for your visit.');
+---
+
+<Layout title={t('about.title')}>
+  <section class="container-page py-20">
+    <div class="grid lg:grid-cols-12 gap-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <div class="aspect-[4/5] rounded-[var(--radius-card)] overflow-hidden sticky top-28 shadow-[0_30px_60px_-30px_rgba(43,35,29,0.25)]">
+          <img src={SIMONETTA_PORTRAIT} alt="Simonetta in her studio" class="w-full h-full object-cover brand-img" />
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="text-xs uppercase tracking-wider text-[color:var(--color-clay)] mb-3">
+          {aboutKicker}
+        </div>
+        <h1 class="text-4xl sm:text-5xl mb-8 leading-tight">{t('about.title')}</h1>
+
+        <div class="space-y-5 text-lg text-[color:var(--color-ink-soft)] leading-relaxed">
+          <p>{aboutIntro}</p>
+          <p>
+            I grew up in a small village in the Veneto countryside, where time was
+            measured by nature and by the soft click of knitting needles and crochet
+            hooks in the company of my dear grandmothers.
+          </p>
+          <p>
+            Since then my hands have always been in motion — from knitting to embroidery,
+            from ceramics to jewellery making — every new technique captured me until
+            I had to learn it inside out.
+          </p>
+          <p>
+            <strong class="text-[color:var(--color-ink)] font-medium">My Creative Home</strong>
+            was born first as a blog, where you'd find me and my many creations, which
+            over time focused on home decoration and the magical world of gnomes —
+            small, original, carefully crafted creatures.
+          </p>
+          <p>
+            <strong class="text-[color:var(--color-ink)] font-medium">My Creative Home</strong>
+            reflects my love for family, my passion and interest in the home — that
+            unique, wonderful place where we all love to take shelter.
+          </p>
+          <p>
+            Here you'll find a selection of gnomes and objects in colours inspired by
+            nature and tranquillity, made to keep your home warm and welcoming.
+          </p>
+          <p class="text-[color:var(--color-ink)]">{aboutClosing}</p>
+        </div>
+
+        <div class="mt-10 pt-8 border-t border-[color-mix(in_oklab,var(--color-ink)_8%,transparent)]">
+          <p class="text-sm text-[color:var(--color-ink-soft)] mb-4">
+            For any custom request or information, get in touch:
+          </p>
+          <div class="flex flex-wrap gap-3 text-sm">
+            <a href={`mailto:${SITE.email}`} class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[color-mix(in_oklab,var(--color-ink)_20%,transparent)] hover:border-[color:var(--color-clay)] hover:text-[color:var(--color-clay)] transition-colors">
+              {SITE.email}
+            </a>
+            <a href={SITE.instagram} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[color-mix(in_oklab,var(--color-ink)_20%,transparent)] hover:border-[color:var(--color-clay)] hover:text-[color:var(--color-clay)] transition-colors">
+              Instagram
+            </a>
+            <a href={SITE.facebook} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[color-mix(in_oklab,var(--color-ink)_20%,transparent)] hover:border-[color:var(--color-clay)] hover:text-[color:var(--color-clay)] transition-colors">
+              Facebook
+            </a>
+          </div>
+          <p class="mt-10 font-display text-2xl text-[color:var(--color-ink)]">Simonetta</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

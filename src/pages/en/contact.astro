@@ -1,0 +1,292 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/Button.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import Divider from '../../components/Divider.astro';
+import Faq from '../../components/Faq.astro';
+import { useTranslations } from '../../i18n/utils';
+import { SITE } from '../../consts';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+
+const whatsapp = SITE.whatsapp.replace(/\D/g, '');
+const waLink = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent('Hi Simonetta! I am writing from the My Creative Home website.')}` : null;
+
+const faqs = [
+  {
+    q: 'How long does it take to receive a gnome?',
+    a: 'If it\'s in stock (green "Ready to ship" badge), I send it within 2-3 working days from payment confirmation. If it\'s "Made to order" or custom, it takes 10 to 14 days because I craft it by hand from scratch. For Christmas, Easter or special holidays, please write a few weeks in advance.',
+  },
+  {
+    q: 'Can I request a custom gnome?',
+    a: "Yes, it's one of the things I love most! We can agree on hat colour, materials, accessories (a flower, a heart, a special button), even a tiny sewn detail on request — for example for a baptism, a graduation, or a themed gift. Message me on WhatsApp with your idea and I'll give you a quote.",
+  },
+  {
+    q: 'Do you ship internationally?',
+    a: 'I ship across Italy and Europe with tracked courier. I\'ll share shipping times and costs directly via WhatsApp based on the weight and destination of your order.',
+  },
+  {
+    q: 'How does payment work?',
+    a: 'We arrange all the details (payment, timing, shipping) directly via WhatsApp or email, based on what you need.',
+  },
+  {
+    q: 'Are the gnomes safe for small children?',
+    a: 'The gnomes in the "For children" collection are designed as room decorations — not as chew toys. They contain small decorative parts (buttons, bows) that could come loose. I always recommend adult supervision for children under 3.',
+  },
+  {
+    q: 'Can I see the gnomes in person before buying?',
+    a: 'I live in the Vicenza area, Italy. If you\'re nearby we can arrange to meet at my place or a coffee shop to see the creations in person. Otherwise, on WhatsApp I can send extra photos or a short video of the piece you\'re interested in.',
+  },
+];
+---
+
+<Layout title="Contact — get in touch" description="Reach out for info, custom orders or collaborations. I reply within 24 hours.">
+
+  <section class="container-page pt-16 pb-12">
+    <SectionLabel number="01" label="Get in touch" />
+    <div class="grid lg:grid-cols-12 gap-10 reveal">
+      <h1 class="lg:col-span-8 text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight">
+        Let's talk
+        <span class="display-italic text-[color:var(--color-clay)]"> over</span>
+        a cup of tea.
+      </h1>
+      <div class="lg:col-span-4 lg:pt-4 text-[color:var(--color-ink-soft)] leading-relaxed">
+        <p>For a gnome you liked, a gift idea, a request you have in mind, or just to chat — I'm the one here. No filters, no assistants.</p>
+        <p class="mt-3 text-sm text-[color:var(--color-clay)]">✦ I reply myself, usually the same day</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-20">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <a
+        href={waLink ?? '#'}
+        target="_blank"
+        rel="noopener"
+        class="channel-card group relative bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-7 hover:shadow-xl transition-all reveal"
+      >
+        <div class="flex items-start justify-between mb-6">
+          <div class="w-12 h-12 rounded-full bg-[#25D366]/10 text-[#25D366] flex items-center justify-center">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M16.03 5.33c-5.91 0-10.71 4.8-10.72 10.7 0 1.88.5 3.71 1.43 5.32L5.3 26.67l5.43-1.42a10.7 10.7 0 0 0 5.3 1.36c5.92 0 10.72-4.8 10.72-10.7 0-2.86-1.11-5.55-3.14-7.57a10.66 10.66 0 0 0-7.58-3.01zm4.87 13.97c-.27-.13-1.58-.78-1.82-.86-.24-.09-.42-.13-.6.13-.18.27-.69.86-.85 1.04-.16.18-.31.2-.58.07-.27-.13-1.13-.42-2.15-1.33-.79-.71-1.33-1.58-1.49-1.85-.16-.27-.02-.41.12-.55.12-.12.27-.32.4-.48.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.48-.07-.13-.6-1.45-.83-1.98-.21-.52-.43-.45-.6-.46h-.51c-.18 0-.46.07-.7.34-.24.27-.92.9-.92 2.2 0 1.3.94 2.55 1.07 2.73.13.18 1.84 2.81 4.46 3.93.62.27 1.11.43 1.49.55.62.2 1.19.17 1.64.1.5-.07 1.55-.63 1.77-1.25.22-.62.22-1.14.15-1.25z"/></svg>
+          </div>
+          <span class="kicker">quick</span>
+        </div>
+        <h3 class="text-2xl font-display mb-2">WhatsApp</h3>
+        <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
+          The simplest and fastest way. Send me a photo of your room, tell me what you need, I'll send you photos of the gnomes I have ready. A real conversation, like on the phone.
+        </p>
+        <div class="inline-flex items-center gap-2 text-sm text-[color:var(--color-clay)] group-hover:gap-3 transition-all">
+          Message me on WhatsApp
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <a
+        href={`mailto:${SITE.email}`}
+        class="channel-card group relative bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-7 hover:shadow-xl transition-all reveal"
+        data-reveal-delay="80"
+      >
+        <div class="flex items-start justify-between mb-6">
+          <div class="w-12 h-12 rounded-full bg-[color:var(--color-clay)]/15 text-[color:var(--color-clay)] flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+          </div>
+          <span class="kicker">detailed</span>
+        </div>
+        <h3 class="text-2xl font-display mb-2">Email</h3>
+        <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
+          Better for the longer things: wedding favors, multiple orders for a shop, collaborations. More space to tell me your idea properly.
+        </p>
+        <div class="inline-flex items-center gap-2 text-sm text-[color:var(--color-clay)] group-hover:gap-3 transition-all break-all">
+          {SITE.email}
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <a
+        href={SITE.instagram}
+        target="_blank"
+        rel="noopener"
+        class="channel-card group relative bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-7 hover:shadow-xl transition-all reveal sm:col-span-2 lg:col-span-1"
+        data-reveal-delay="160"
+      >
+        <div class="flex items-start justify-between mb-6">
+          <div class="w-12 h-12 rounded-full bg-[color:var(--color-sage)]/20 text-[color:var(--color-sage)] flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+            </svg>
+          </div>
+          <span class="kicker">behind the scenes</span>
+        </div>
+        <h3 class="text-2xl font-display mb-2">Instagram</h3>
+        <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
+          This is where I post everything: gnomes just finished, fabric scraps on the table, the trials that didn't work. If you want the behind-the-scenes, this is the place.
+        </p>
+        <div class="inline-flex items-center gap-2 text-sm text-[color:var(--color-clay)] group-hover:gap-3 transition-all">
+          @my_creative_home
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <Divider ornament="✿" />
+
+  <section class="container-page py-20">
+    <SectionLabel number="02" label="Or write here" />
+
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <div class="lg:col-span-4 reveal">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl leading-tight mb-6">
+          Tell me everything,
+          <span class="display-italic text-[color:var(--color-clay)]"> take your time.</span>
+        </h2>
+        <p class="text-[color:var(--color-ink-soft)] leading-relaxed mb-8">
+          The more details you give me, the better I can help. A photo of the room,
+          a favourite colour, even a rough idea — all useful.
+        </p>
+
+        <div class="bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-5 text-sm">
+          <div class="kicker mb-3 text-[color:var(--color-clay)]">Tips</div>
+          <ul class="space-y-2 text-[color:var(--color-ink-soft)]">
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Tell me which creation interests you (name or link)</li>
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Mention a date if you have a deadline</li>
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Attach a photo if it's for customisation</li>
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Let me know if you prefer shipping or pickup</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 reveal" data-reveal-delay="120">
+        <form
+          action="https://formspree.io/f/REPLACE_ME"
+          method="POST"
+          class="space-y-6 bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-6 sm:p-10"
+        >
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="name" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                Name *
+              </label>
+              <input id="name" name="name" type="text" required placeholder="Jane Doe" class="form-input w-full" />
+            </div>
+            <div>
+              <label for="email" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                Email *
+              </label>
+              <input id="email" name="email" type="email" required placeholder="jane@email.com" class="form-input w-full" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="phone" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                Phone <span class="opacity-60 normal-case tracking-normal">(optional)</span>
+              </label>
+              <input id="phone" name="phone" type="tel" placeholder="+44 7700 900000" class="form-input w-full" />
+            </div>
+            <div>
+              <label for="subject" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                What's it about? *
+              </label>
+              <select id="subject" name="subject" required class="form-input w-full">
+                <option value="">Choose...</option>
+                <option>Info on a creation</option>
+                <option>Custom request</option>
+                <option>Wedding favors & events</option>
+                <option>Collaboration</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="message" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+              Message *
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows="6"
+              required
+              placeholder="Hi Simonetta, I'm looking for a gnome that..."
+              class="form-input w-full resize-none"
+            ></textarea>
+          </div>
+
+          <label class="flex items-start gap-3 text-xs text-[color:var(--color-ink-soft)]">
+            <input type="checkbox" required class="mt-0.5 accent-[color:var(--color-clay)]" />
+            <span>I agree to have my data used only to reply to this message. Nothing shared with third parties.</span>
+          </label>
+
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" />
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <Button variant="primary">Send message →</Button>
+            <span class="text-xs text-[color:var(--color-ink-soft)]">or write me directly on <a href={waLink ?? '#'} target="_blank" rel="noopener" class="underline hover:text-[color:var(--color-clay)]">WhatsApp</a></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <Divider ornament="✦" />
+
+  <section class="container-page py-20">
+    <SectionLabel number="03" label="Frequently asked" />
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 mb-12 reveal">
+      <h2 class="lg:col-span-8 text-3xl sm:text-4xl lg:text-5xl leading-tight">
+        Answers to the questions
+        <span class="display-italic text-[color:var(--color-clay)]"> I get</span>
+        most often.
+      </h2>
+    </div>
+
+    <div class="reveal">
+      <Faq items={faqs} />
+    </div>
+
+    <div class="mt-12 p-6 sm:p-8 rounded-[var(--radius-card)] bg-[color:var(--color-cream-dark)] text-center reveal">
+      <p class="text-[color:var(--color-ink-soft)] mb-4">
+        Didn't find what you were looking for?
+      </p>
+      <Button href={waLink ?? `mailto:${SITE.email}`} target="_blank" rel="noopener" variant="primary">
+        Write me directly →
+      </Button>
+    </div>
+  </section>
+
+</Layout>
+
+<style>
+  .form-input {
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+    background: var(--color-cream);
+    padding: 0.85rem 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+  }
+  .form-input::placeholder {
+    color: color-mix(in oklab, var(--color-ink-soft) 60%, transparent);
+  }
+  .form-input:focus {
+    border-color: var(--color-clay);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-clay) 15%, transparent);
+  }
+  select.form-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b4e44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 12px;
+    padding-right: 2.5rem;
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import ShopFilters from '../../components/ShopFilters.astro';
+import { useTranslations } from '../../i18n/utils';
+import { getAllProducts, getCategories, productName, productTagline, productCategory } from '../../lib/products';
+import { SITE } from '../../consts';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+const [products, categories] = await Promise.all([getAllProducts(), getCategories(lang)]);
+const whatsapp = SITE.whatsapp.replace(/\D/g, '');
+---
+
+<Layout title={t('shop.title')}>
+  <section class="container-page pt-16 pb-10">
+    <SectionLabel number="01" label="Shop" />
+    <div class="grid lg:grid-cols-12 gap-12 reveal">
+      <h1 class="lg:col-span-8 text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight">
+        My
+        <span class="display-italic text-[color:var(--color-clay)]"> little creatures, </span>
+        one at a time.
+      </h1>
+      <div class="lg:col-span-4 lg:pt-4 text-[color:var(--color-ink-soft)] leading-relaxed">
+        <p>{t('shop.lead')}</p>
+        <p class="mt-3 text-sm text-[color:var(--color-clay)]">✦ {t('shop.shippingNote')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-24">
+    <ShopFilters categories={categories} />
+
+    <div class="product-grid grid grid-cols-2 lg:grid-cols-3 gap-x-3 sm:gap-x-6 gap-y-8 sm:gap-y-16">
+      {products.map((p, i) => {
+        const name = productName(p, lang);
+        const tag = productTagline(p, lang);
+        const cat = productCategory(p, lang);
+        const waMsg = encodeURIComponent(`Hi Simonetta! I would like info about: ${name}`);
+        const waLink = whatsapp ? `https://wa.me/${whatsapp}?text=${waMsg}` : null;
+        return (
+          <article
+            data-product-item
+            data-category={cat}
+            class="group product-card reveal"
+            data-reveal-delay={(i % 6) * 60}
+          >
+            <a href={`/en/shop/${p.slug}/`} class="block relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-[color:var(--color-cream-dark)] shadow-[0_20px_50px_-30px_rgba(43,35,29,0.35)]">
+              <img
+                src={p.images[0]}
+                alt={name}
+                loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 brand-img"
+              />
+              {p.images.length > 1 && (
+                <img
+                  src={p.images[1]}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 brand-img"
+                />
+              )}
+              {!p.available && (
+                <span class="absolute top-3 left-3 bg-[color:var(--color-ink)] text-[color:var(--color-cream)] text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full">
+                  Sold out
+                </span>
+              )}
+              {p.featured && p.available && (
+                <span class="absolute top-3 left-3 bg-[color:var(--color-cream)] text-[color:var(--color-clay)] text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full font-medium">
+                  Featured
+                </span>
+              )}
+            </a>
+
+            <div class="mt-3 sm:mt-5">
+              <div class="mb-1">
+                <div class="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[color:var(--color-ink-soft)] truncate">
+                  {cat}
+                </div>
+              </div>
+
+              <h2 class="text-lg sm:text-2xl font-display leading-tight">
+                <a href={`/en/shop/${p.slug}/`} class="hover:text-[color:var(--color-clay)] transition-colors">
+                  {name}
+                </a>
+              </h2>
+
+              <p class="text-sm text-[color:var(--color-ink-soft)] mt-1 italic">{tag}</p>
+
+              <div class="mt-4 flex items-center gap-4">
+                <a
+                  href={`/en/shop/${p.slug}/`}
+                  class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-[color:var(--color-ink)] hover:text-[color:var(--color-clay)] transition-colors group/link"
+                >
+                  Discover
+                  <span class="hand-arrow-sm transition-transform group-hover/link:translate-x-1" aria-hidden="true"></span>
+                </a>
+                {waLink && p.available && (
+                  <a
+                    href={waLink}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Order on WhatsApp"
+                    class="ml-auto w-8 h-8 rounded-full bg-[color:var(--color-ink)] text-[color:var(--color-cream)] flex items-center justify-center hover:bg-[color:var(--color-clay)] transition-colors"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 4 9 15l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</Layout>

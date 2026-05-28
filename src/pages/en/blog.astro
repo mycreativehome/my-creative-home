@@ -1,0 +1,58 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import { useTranslations } from '../../i18n/utils';
+import { getPublishedPosts, postTitle, postExcerpt } from '../../lib/posts';
+import { SITE } from '../../consts';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+const posts = await getPublishedPosts();
+
+function formatDate(iso: string | null): string {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+---
+
+<Layout title={t('blog.title')}>
+  <section class="container-page py-20">
+    <header class="max-w-2xl mb-14">
+      <h1 class="text-4xl sm:text-5xl mb-4">{t('blog.title')}</h1>
+      <p class="text-lg text-[color:var(--color-ink-soft)]">{t('blog.lead')}</p>
+    </header>
+
+    {posts.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-14">
+        {posts.map((p) => {
+          const title = postTitle(p, lang);
+          const excerpt = postExcerpt(p, lang);
+          return (
+            <a href={`/en/blog/${p.slug}/`} class="group block">
+              {p.cover_image && (
+                <div class="aspect-[3/2] rounded-[var(--radius-card)] overflow-hidden bg-[color:var(--color-cream-dark)] mb-5">
+                  <img src={p.cover_image} alt={title} loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 brand-img" />
+                </div>
+              )}
+              <div class="text-xs uppercase tracking-wider text-[color:var(--color-ink-soft)] mb-2">
+                {formatDate(p.published_at)}
+              </div>
+              <h2 class="text-2xl sm:text-3xl leading-tight mb-3 group-hover:text-[color:var(--color-clay)] transition-colors">
+                {title}
+              </h2>
+              {excerpt && <p class="text-[color:var(--color-ink-soft)] leading-relaxed">{excerpt}</p>}
+            </a>
+          );
+        })}
+      </div>
+    ) : (
+      <div class="text-center text-[color:var(--color-ink-soft)] py-20 max-w-md mx-auto">
+        <p class="text-lg mb-3">I'm writing the first articles.</p>
+        <p class="text-sm">Come back soon, or follow me on <a href={SITE.instagram} target="_blank" rel="noopener" class="text-[color:var(--color-clay)] underline">Instagram</a> to stay updated.</p>
+      </div>
+    )}
+  </section>
+</Layout>

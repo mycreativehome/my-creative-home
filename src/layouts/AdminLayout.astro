@@ -1,0 +1,621 @@
+---
+import '../styles/global.css';
+import { SITE } from '../consts';
+
+interface Props {
+  title: string;
+  bare?: boolean;
+  userEmail?: string;
+}
+
+const { title, bare = false, userEmail } = Astro.props;
+const fullTitle = `${title} — Admin · ${SITE.name}`;
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: '/admin', label: 'Dashboard', icon: 'home' },
+  { href: '/admin/analytics', label: 'Analytics', icon: 'chart' },
+  { href: '/admin/contenuti', label: 'Contenuti', icon: 'text' },
+  { href: '/admin/prodotti', label: 'Prodotti', icon: 'bag' },
+  { href: '/admin/blog', label: 'Blog', icon: 'book' },
+];
+---
+
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#c9847b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{fullTitle}</title>
+    <link rel="icon" type="image/png" href="/branding/logo_scuro.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="admin-body">
+    {bare ? (
+      <slot />
+    ) : (
+      <div class="admin-shell">
+        <!-- Mobile-only top bar -->
+        <header class="admin-mobile-header" aria-hidden="false">
+          <a href="/admin" class="admin-mobile-brand" aria-label="Dashboard">
+            <img src="/branding/logo_scuro.png" alt="" width="28" height="28" />
+            <span>{title}</span>
+          </a>
+          <details class="admin-mobile-menu">
+            <summary aria-label="Menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+            </summary>
+            <div class="admin-mobile-menu-panel">
+              {userEmail && <div class="admin-mobile-user">{userEmail}</div>}
+              <a href="/" class="admin-mobile-menu-item">↗ Vai al sito pubblico</a>
+              <form method="post" action="/admin/logout">
+                <button type="submit" class="admin-mobile-menu-item is-danger">Esci dall'admin</button>
+              </form>
+            </div>
+          </details>
+        </header>
+
+        <aside class="admin-sidebar">
+          <a href="/admin" class="admin-brand">
+            <img src="/branding/logo_scuro.png" alt="" width="36" height="36" />
+            <div>
+              <div class="admin-brand-title">My Creative Home</div>
+              <div class="admin-brand-sub">Admin</div>
+            </div>
+          </a>
+
+          <nav class="admin-nav">
+            {nav.map((item) => {
+              const active = item.href === '/admin' ? path === '/admin' || path === '/admin/' : path.startsWith(item.href);
+              return (
+                <a href={item.href} class:list={['admin-nav-link', { 'is-active': active }]}>
+                  {item.icon === 'home' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-8.8Z" />
+                    </svg>
+                  )}
+                  {item.icon === 'chart' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 20h18M6 16v-6M10 16V8M14 16v-4M18 16V6" />
+                    </svg>
+                  )}
+                  {item.icon === 'text' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 6h16M4 12h16M4 18h10" />
+                    </svg>
+                  )}
+                  {item.icon === 'bag' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 8Z" />
+                      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                    </svg>
+                  )}
+                  {item.icon === 'book' && (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" />
+                      <path d="M5 17a3 3 0 0 1 3-3h11" />
+                    </svg>
+                  )}
+                  <span>{item.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <div class="admin-sidebar-foot">
+            {userEmail && <div class="admin-user-email" title={userEmail}>{userEmail}</div>}
+            <a href="/" class="admin-out-link">← Vai al sito</a>
+            <form method="post" action="/admin/logout">
+              <button type="submit" class="admin-logout">Esci</button>
+            </form>
+          </div>
+        </aside>
+
+        <main class="admin-main">
+          <slot />
+        </main>
+
+        <!-- Mobile-only bottom tab bar -->
+        <nav class="admin-bottom-nav" aria-label="Sezioni admin">
+          {nav.map((item) => {
+            const active = item.href === '/admin' ? path === '/admin' || path === '/admin/' : path.startsWith(item.href);
+            return (
+              <a href={item.href} class:list={['admin-tab', { 'is-active': active }]} aria-current={active ? 'page' : undefined}>
+                {item.icon === 'home' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-8.8Z" />
+                  </svg>
+                )}
+                {item.icon === 'chart' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 20h18M6 16v-6M10 16V8M14 16v-4M18 16V6" />
+                  </svg>
+                )}
+                {item.icon === 'text' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h10" />
+                  </svg>
+                )}
+                {item.icon === 'bag' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 8Z" />
+                    <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                  </svg>
+                )}
+                {item.icon === 'book' && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" />
+                    <path d="M5 17a3 3 0 0 1 3-3h11" />
+                  </svg>
+                )}
+                <span class="admin-tab-label">{item.label}</span>
+                <span class="admin-tab-dot" aria-hidden="true"></span>
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+    )}
+
+    <style is:global>
+      :root {
+        --admin-bg: #f6efe9;
+        --admin-surface: #ffffff;
+        --admin-surface-muted: #faf6f1;
+        --admin-border: rgba(43, 35, 29, 0.1);
+        --admin-border-strong: rgba(43, 35, 29, 0.18);
+        --admin-ink: #2b231d;
+        --admin-ink-soft: #6b5f55;
+        --admin-clay: #c9847b;
+        --admin-clay-dark: #a76760;
+        --admin-sage: #8a9a7b;
+        --admin-success: #4a7b58;
+        --admin-danger: #b85c5c;
+        --admin-shadow-sm: 0 1px 2px rgba(43, 35, 29, 0.05);
+        --admin-shadow-md: 0 4px 16px -4px rgba(43, 35, 29, 0.08);
+        --admin-shadow-lg: 0 20px 40px -20px rgba(43, 35, 29, 0.18);
+      }
+
+      .admin-body {
+        margin: 0;
+        background: var(--admin-bg);
+        color: var(--admin-ink);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 14px;
+        min-height: 100vh;
+      }
+
+      .admin-shell {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        min-height: 100vh;
+      }
+
+      .admin-mobile-header,
+      .admin-bottom-nav {
+        display: none;
+      }
+
+      @media (max-width: 900px) {
+        .admin-shell {
+          grid-template-columns: 1fr;
+        }
+        .admin-sidebar {
+          display: none !important;
+        }
+        .admin-mobile-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          position: sticky;
+          top: 0;
+          z-index: 40;
+          padding: 0.65rem 1rem;
+          padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);
+          background: color-mix(in oklab, var(--admin-surface) 92%, transparent);
+          backdrop-filter: blur(12px) saturate(1.1);
+          -webkit-backdrop-filter: blur(12px) saturate(1.1);
+          border-bottom: 1px solid var(--admin-border);
+        }
+        .admin-bottom-nav {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          position: fixed;
+          left: 8px;
+          right: 8px;
+          bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+          z-index: 45;
+          background: color-mix(in oklab, var(--admin-surface) 96%, transparent);
+          border: 1px solid var(--admin-border-strong);
+          border-radius: 9999px;
+          box-shadow:
+            0 14px 30px -12px rgba(43, 35, 29, 0.28),
+            0 4px 10px -4px rgba(43, 35, 29, 0.18);
+          backdrop-filter: blur(14px) saturate(1.1);
+          -webkit-backdrop-filter: blur(14px) saturate(1.1);
+          overflow: hidden;
+        }
+        .admin-main {
+          padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+        }
+      }
+
+      .admin-mobile-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: var(--admin-ink);
+        min-width: 0;
+      }
+      .admin-mobile-brand img {
+        height: 28px;
+        width: auto;
+      }
+      .admin-mobile-brand span {
+        font-family: 'Fraunces', serif;
+        font-weight: 500;
+        font-size: 1.05rem;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .admin-mobile-menu {
+        position: relative;
+        flex-shrink: 0;
+      }
+      .admin-mobile-menu summary {
+        list-style: none;
+        cursor: pointer;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--admin-ink-soft);
+        border: 1px solid var(--admin-border);
+      }
+      .admin-mobile-menu summary::-webkit-details-marker { display: none; }
+      .admin-mobile-menu summary:active { background: var(--admin-surface-muted); }
+      .admin-mobile-menu[open] summary {
+        background: var(--admin-surface-muted);
+        color: var(--admin-ink);
+      }
+      .admin-mobile-menu-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-border-strong);
+        border-radius: 14px;
+        box-shadow: var(--admin-shadow-lg);
+        min-width: 220px;
+        padding: 0.4rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        z-index: 10;
+      }
+      .admin-mobile-user {
+        font-size: 0.72rem;
+        color: var(--admin-ink-soft);
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid var(--admin-border);
+        margin-bottom: 0.25rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .admin-mobile-menu-item {
+        all: unset;
+        display: block;
+        padding: 0.65rem 0.75rem;
+        font-size: 0.88rem;
+        color: var(--admin-ink);
+        cursor: pointer;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background-color 0.12s;
+      }
+      .admin-mobile-menu-item:hover {
+        background: var(--admin-surface-muted);
+      }
+      .admin-mobile-menu-item.is-danger {
+        color: var(--admin-danger);
+      }
+
+      .admin-tab {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        height: 56px;
+        padding: 8px 4px 6px;
+        color: var(--admin-ink-soft);
+        text-decoration: none;
+        transition: color 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .admin-tab-label {
+        font-size: 0.58rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .admin-tab-dot {
+        position: absolute;
+        bottom: 4px;
+        width: 4px;
+        height: 4px;
+        border-radius: 999px;
+        background: transparent;
+        transition: background-color 0.2s ease;
+      }
+      .admin-tab.is-active {
+        color: var(--admin-clay);
+      }
+      .admin-tab.is-active .admin-tab-dot {
+        background: var(--admin-clay);
+      }
+
+      .admin-sidebar {
+        background: var(--admin-surface);
+        border-right: 1px solid var(--admin-border);
+        padding: 1.5rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+
+      .admin-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: inherit;
+        padding: 0.5rem;
+      }
+      .admin-brand img {
+        height: 36px;
+        width: auto;
+      }
+      .admin-brand-title {
+        font-family: 'Fraunces', serif;
+        font-weight: 500;
+        font-size: 0.95rem;
+        line-height: 1.1;
+      }
+      .admin-brand-sub {
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--admin-clay);
+        font-weight: 500;
+      }
+
+      .admin-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+      }
+      .admin-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: 8px;
+        color: var(--admin-ink-soft);
+        text-decoration: none;
+        font-weight: 500;
+        transition: background-color 0.15s, color 0.15s;
+      }
+      .admin-nav-link:hover {
+        background: var(--admin-surface-muted);
+        color: var(--admin-ink);
+      }
+      .admin-nav-link.is-active {
+        background: color-mix(in oklab, var(--admin-clay) 12%, transparent);
+        color: var(--admin-clay-dark);
+      }
+      .admin-nav-link svg {
+        flex-shrink: 0;
+      }
+
+      .admin-sidebar-foot {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--admin-border);
+      }
+      .admin-user-email {
+        font-size: 0.75rem;
+        color: var(--admin-ink-soft);
+        padding: 0 0.75rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .admin-out-link {
+        font-size: 0.8rem;
+        color: var(--admin-ink-soft);
+        text-decoration: none;
+        padding: 0.4rem 0.75rem;
+      }
+      .admin-out-link:hover {
+        color: var(--admin-clay);
+      }
+      .admin-logout {
+        all: unset;
+        cursor: pointer;
+        font-size: 0.8rem;
+        color: var(--admin-ink-soft);
+        padding: 0.4rem 0.75rem;
+      }
+      .admin-logout:hover {
+        color: var(--admin-danger);
+      }
+
+      .admin-main {
+        padding: 2rem clamp(1.25rem, 3vw, 3rem);
+        width: 100%;
+        min-width: 0;
+      }
+      .admin-main > * {
+        max-width: 1600px;
+        margin-inline: auto;
+      }
+      @media (max-width: 640px) {
+        .admin-main {
+          padding: 1.5rem 1.25rem;
+        }
+      }
+
+      .admin-page-header {
+        margin-bottom: 2rem;
+      }
+      .admin-page-title {
+        font-family: 'Fraunces', serif;
+        font-weight: 500;
+        font-size: 2rem;
+        line-height: 1.1;
+        margin: 0 0 0.5rem;
+        letter-spacing: -0.01em;
+      }
+      .admin-page-subtitle {
+        color: var(--admin-ink-soft);
+        font-size: 0.95rem;
+        margin: 0;
+      }
+
+      .admin-card {
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        box-shadow: var(--admin-shadow-sm);
+      }
+      .admin-card-pad {
+        padding: 1.5rem;
+      }
+
+      .admin-input,
+      .admin-textarea,
+      .admin-select {
+        width: 100%;
+        background: var(--admin-surface-muted);
+        border: 1px solid var(--admin-border-strong);
+        border-radius: 8px;
+        padding: 0.65rem 0.85rem;
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--admin-ink);
+        transition: border-color 0.15s, background-color 0.15s;
+      }
+      .admin-input:focus,
+      .admin-textarea:focus,
+      .admin-select:focus {
+        outline: none;
+        border-color: var(--admin-clay);
+        background: var(--admin-surface);
+      }
+      .admin-textarea {
+        min-height: 90px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+      .admin-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--admin-ink-soft);
+        margin-bottom: 0.4rem;
+      }
+      .admin-help {
+        font-size: 0.75rem;
+        color: var(--admin-ink-soft);
+        margin-top: 0.35rem;
+        line-height: 1.4;
+      }
+
+      .admin-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.65rem 1.25rem;
+        border-radius: 999px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        font-family: inherit;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color 0.15s, transform 0.05s, border-color 0.15s;
+        text-decoration: none;
+      }
+      .admin-btn:active { transform: translateY(1px); }
+      .admin-btn-primary {
+        background: var(--admin-clay);
+        color: white;
+      }
+      .admin-btn-primary:hover { background: var(--admin-clay-dark); }
+      .admin-btn-secondary {
+        background: var(--admin-surface);
+        color: var(--admin-ink);
+        border-color: var(--admin-border-strong);
+      }
+      .admin-btn-secondary:hover { border-color: var(--admin-ink-soft); }
+      .admin-btn-danger {
+        background: transparent;
+        color: var(--admin-danger);
+        border-color: color-mix(in oklab, var(--admin-danger) 30%, transparent);
+      }
+      .admin-btn-danger:hover {
+        background: color-mix(in oklab, var(--admin-danger) 8%, transparent);
+      }
+
+      .admin-alert {
+        padding: 0.85rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        line-height: 1.45;
+      }
+      .admin-alert-success {
+        background: color-mix(in oklab, var(--admin-success) 10%, transparent);
+        color: var(--admin-success);
+        border: 1px solid color-mix(in oklab, var(--admin-success) 25%, transparent);
+      }
+      .admin-alert-error {
+        background: color-mix(in oklab, var(--admin-danger) 10%, transparent);
+        color: var(--admin-danger);
+        border: 1px solid color-mix(in oklab, var(--admin-danger) 25%, transparent);
+      }
+      .admin-alert-info {
+        background: color-mix(in oklab, var(--admin-clay) 8%, transparent);
+        color: var(--admin-clay-dark);
+        border: 1px solid color-mix(in oklab, var(--admin-clay) 20%, transparent);
+      }
+    </style>
+  </body>
+</html>

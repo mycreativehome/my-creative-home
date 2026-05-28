@@ -1,0 +1,144 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Hero from '../../components/Hero.astro';
+import Values from '../../components/Values.astro';
+import GnomeGallery from '../../components/GnomeGallery.astro';
+import HowToOrder from '../../components/HowToOrder.astro';
+import Divider from '../../components/Divider.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import { useTranslations, localizedPath } from '../../i18n/utils';
+import { SITE } from '../../consts';
+import InstagramEmbed from '../../components/InstagramEmbed.astro';
+import { getFeaturedProducts, productName, productTagline, productCategory } from '../../lib/products';
+import { getPublishedPosts, postTitle, postExcerpt } from '../../lib/posts';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+const localFeatured = await getFeaturedProducts(3);
+const allPosts = await getPublishedPosts();
+const latestPosts = allPosts.slice(0, 2);
+const igPostUrls: string[] = [];
+const instagramUrl = SITE.instagram;
+const whatsapp = SITE.whatsapp.replace(/\D/g, '');
+---
+
+<Layout title={SITE.name}>
+  <Hero />
+
+  <Values />
+
+  <GnomeGallery />
+
+  <Divider />
+
+  <section class="container-page py-24">
+    <SectionLabel number="03" label="Featured" />
+
+    <div class="grid lg:grid-cols-12 gap-12 mb-16 reveal">
+      <h2 class="lg:col-span-8 text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight">
+        This season's
+        <span class="display-italic text-[color:var(--color-clay)]"> creatures, </span>
+        picked for you.
+      </h2>
+      <div class="lg:col-span-4 lg:pt-6 flex lg:justify-end">
+        <a href={localizedPath('shop', lang)} class="inline-flex items-center gap-2 text-sm group">
+          <span class="underline-wave">All creations</span>
+          <span class="hand-arrow-sm transition-transform group-hover:translate-x-1" aria-hidden="true"></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="h-snap sm:!grid sm:!m-0 sm:!p-0 sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-6 sm:gap-y-12 sm:overflow-visible">
+      {localFeatured.map((p, i) => {
+        const name = productName(p, lang);
+        const tag = productTagline(p, lang);
+        const cat = productCategory(p, lang);
+        return (
+          <a href={`/en/shop/${p.slug}/`} class="group reveal w-[80%] sm:w-auto" data-reveal-delay={i * 80}>
+            <div class="aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-[color:var(--color-cream-dark)] shadow-[0_20px_50px_-30px_rgba(43,35,29,0.35)]">
+              <img src={p.images[0]} alt={name} loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 brand-img" />
+            </div>
+            <div class="mt-5 mb-1">
+              <div class="text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)]">{cat}</div>
+            </div>
+            <h3 class="text-2xl font-display leading-tight group-hover:text-[color:var(--color-clay)] transition-colors">{name}</h3>
+            <p class="text-sm italic text-[color:var(--color-ink-soft)] mt-1">{tag}</p>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <Divider ornament="✿" />
+
+  <HowToOrder />
+
+  {latestPosts.length > 0 && (
+    <>
+      <Divider />
+      <section class="container-page py-24">
+        <SectionLabel number="05" label="From the journal" />
+
+        <div class="grid lg:grid-cols-12 gap-12 mb-16 reveal">
+          <h2 class="lg:col-span-8 text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight">
+            Small stories,
+            <span class="display-italic text-[color:var(--color-clay)]"> ideas, </span>
+            inspirations.
+          </h2>
+          <div class="lg:col-span-4 lg:pt-6 flex lg:justify-end">
+            <a href={localizedPath('blog', lang)} class="inline-flex items-center gap-2 text-sm group">
+              <span class="underline-wave">All journal</span>
+              <span class="hand-arrow transition-transform group-hover:translate-x-1"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="h-snap md:!grid md:!m-0 md:!p-0 md:grid-cols-2 md:gap-12 md:overflow-visible">
+          {latestPosts.map((p, i) => {
+            const title = postTitle(p, lang);
+            const excerpt = postExcerpt(p, lang);
+            return (
+              <a href={`/en/blog/${p.slug}/`} class="reveal w-[80%] md:w-auto group block" data-reveal-delay={i * 100}>
+                {p.cover_image && (
+                  <div class="aspect-[3/2] rounded-[var(--radius-card)] overflow-hidden bg-[color:var(--color-cream-dark)] mb-4">
+                    <img src={p.cover_image} alt={title} loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 brand-img" />
+                  </div>
+                )}
+                <h3 class="text-2xl font-display leading-tight mb-2 group-hover:text-[color:var(--color-clay)] transition-colors">{title}</h3>
+                {excerpt && <p class="text-sm text-[color:var(--color-ink-soft)] line-clamp-3">{excerpt}</p>}
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    </>
+  )}
+
+  {igPostUrls.length > 0 && (
+    <>
+      <Divider ornament="✦" />
+      <section class="container-page py-24">
+        <SectionLabel number="06" label="On Instagram" />
+
+        <div class="grid lg:grid-cols-12 gap-12 mb-12 reveal">
+          <h2 class="lg:col-span-8 text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight">
+            Follow me
+            <span class="display-italic text-[color:var(--color-clay)]"> behind the scenes.</span>
+          </h2>
+          <div class="lg:col-span-4 lg:pt-6 flex lg:justify-end">
+            <a href={instagramUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm group">
+              <span class="underline-wave">@my_creative_home</span>
+              <span class="hand-arrow transition-transform group-hover:translate-x-1"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {igPostUrls.map((url) => <InstagramEmbed url={url} />)}
+        </div>
+        <script async src="https://www.instagram.com/embed.js" is:inline></script>
+      </section>
+    </>
+  )}
+
+</Layout>

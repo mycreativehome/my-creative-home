@@ -1,0 +1,55 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { SITE } from '../consts';
+
+interface Props {
+  name: string;
+  image: string;
+  slug: string;
+  category?: string;
+  available?: boolean;
+  whatsapp?: string;
+}
+
+const { name, image, slug, category, available = true, whatsapp } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const detailPath = lang === 'it' ? `/prodotti/${slug}/` : `/en/shop/${slug}/`;
+const phone = (whatsapp || SITE.whatsapp).replace(/\D/g, '');
+const waMessage = encodeURIComponent(
+  lang === 'it' ? `Ciao! Vorrei informazioni su: ${name}` : `Hi! I would like info about: ${name}`
+);
+const waLink = `https://wa.me/${phone}?text=${waMessage}`;
+---
+
+<article class="group">
+  <a href={detailPath} class="block aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-[color:var(--color-cream-dark)]">
+    <img
+      src={image}
+      alt={name}
+      loading="lazy"
+      class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 brand-img"
+    />
+  </a>
+
+  <div class="mt-4 flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      {category && <div class="text-[10px] uppercase tracking-wider text-[color:var(--color-ink-soft)] mb-1">{category}</div>}
+      <h3 class="text-lg font-display truncate">
+        <a href={detailPath} class="hover:text-[color:var(--color-clay)]">{name}</a>
+      </h3>
+    </div>
+
+    {available && phone && (
+      <a
+        href={waLink}
+        target="_blank"
+        rel="noopener"
+        aria-label={t('shop.orderCta')}
+        class="shrink-0 w-9 h-9 rounded-full bg-[color:var(--color-ink)] text-[color:var(--color-cream)] flex items-center justify-center hover:bg-[color:var(--color-clay)] transition-colors"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 4 9 15l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    )}
+  </div>
+</article>

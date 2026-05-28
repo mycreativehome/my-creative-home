@@ -1,0 +1,211 @@
+---
+import '../styles/global.css';
+import { getLangFromUrl, alternateLocaleUrl } from '../i18n/utils';
+import { SITE } from '../consts';
+import Nav from '../components/Nav.astro';
+import BottomNav from '../components/BottomNav.astro';
+import Footer from '../components/Footer.astro';
+import GrainTexture from '../components/GrainTexture.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+import { ClientRouter } from 'astro:transitions';
+import { SUPABASE_URL } from '../lib/supabase';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const { title, description, ogImage } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const desc = description ?? SITE.tagline[lang];
+const fullTitle = title === SITE.name ? title : `${title} — ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).toString();
+const altUrl = new URL(alternateLocaleUrl(Astro.url.pathname, lang), SITE.url).toString();
+const altLang = lang === 'it' ? 'en' : 'it';
+const ogImg = new URL(ogImage ?? SITE.defaultOgImage, SITE.url).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE.url}#organization`,
+      name: SITE.name,
+      url: SITE.url,
+      email: SITE.email,
+      description: SITE.tagline[lang],
+      sameAs: [SITE.instagram, SITE.facebook],
+      founder: { '@type': 'Person', name: 'Simonetta' },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE.url}#website`,
+      url: SITE.url,
+      name: SITE.name,
+      description: SITE.tagline[lang],
+      inLanguage: lang === 'it' ? 'it-IT' : 'en-US',
+      publisher: { '@id': `${SITE.url}#organization` },
+    },
+  ],
+};
+---
+
+<!DOCTYPE html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#c9847b" />
+    <link rel="icon" type="image/png" href="/branding/logo_scuro.png" />
+    <link rel="apple-touch-icon" href="/branding/logo_scuro.png" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="alternate" hreflang={altLang} href={altUrl} />
+    <link rel="alternate" hreflang="x-default" href={new URL('/', SITE.url).toString()} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImg} />
+    <meta property="og:locale" content={lang === 'it' ? 'it_IT' : 'en_US'} />
+    <meta property="og:site_name" content={SITE.name} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImg} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {SUPABASE_URL && (
+      <>
+        <link rel="dns-prefetch" href={SUPABASE_URL} />
+        <link rel="preconnect" href={SUPABASE_URL} crossorigin />
+      </>
+    )}
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=Caveat:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      function applyTheme() {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      }
+      applyTheme();
+      document.addEventListener('astro:after-swap', applyTheme);
+
+      // Global delegation: works regardless of when Nav DOM is swapped by ClientRouter.
+      if (!window.__themeToggleBound) {
+        window.__themeToggleBound = true;
+        document.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest && e.target.closest('[data-theme-toggle]');
+          if (!btn) return;
+          e.preventDefault();
+          var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          var next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('theme', next); } catch (err) {}
+        });
+      }
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen flex flex-col relative pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-0">
+    <GrainTexture />
+    <Nav />
+    <main class="flex-1 relative z-[2]">
+      <slot />
+    </main>
+    <Footer />
+    <FloatingWhatsApp />
+    <BottomNav />
+
+    <script>
+      import { track, exposeGlobalTracker } from '../lib/track';
+      exposeGlobalTracker();
+
+      function pageView() {
+        track('page_view');
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', pageView);
+      } else {
+        pageView();
+      }
+      document.addEventListener('astro:page-load', pageView);
+
+      if (!(window as any).__mchTrackBound) {
+        (window as any).__mchTrackBound = true;
+        document.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement | null;
+          if (!target) return;
+
+          const wa = target.closest('a[href*="wa.me/"]') as HTMLAnchorElement | null;
+          if (wa) {
+            const source = wa.getAttribute('data-track-source') ||
+              (wa.classList.contains('wa-fab') ? 'fab' : window.location.pathname);
+            track('whatsapp_click', { source, path: window.location.pathname });
+            return;
+          }
+
+          const tab = target.closest('[data-bottom-tab]') as HTMLElement | null;
+          if (tab) {
+            track('bottom_nav_tap', { tab: tab.getAttribute('data-bottom-tab') });
+            return;
+          }
+
+          const langLink = target.closest('[data-lang-switch]') as HTMLAnchorElement | null;
+          if (langLink) {
+            track('lang_switch', { to: langLink.getAttribute('data-lang-switch') });
+            return;
+          }
+        });
+      }
+    </script>
+
+    <script is:inline>
+      function initReveal() {
+        if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+        const els = document.querySelectorAll('.reveal:not(.is-visible)');
+        if (!els.length) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const el = entry.target;
+                const delay = parseInt(el.getAttribute('data-reveal-delay') || '0', 10);
+                setTimeout(() => el.classList.add('is-visible'), delay);
+                io.unobserve(el);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        );
+        els.forEach((el) => io.observe(el));
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initReveal);
+      } else {
+        initReveal();
+      }
+      document.addEventListener('astro:page-load', initReveal);
+    </script>
+  </body>
+</html>

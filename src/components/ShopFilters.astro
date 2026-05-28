@@ -1,0 +1,107 @@
+---
+import { getLangFromUrl } from '../i18n/utils';
+
+interface Props {
+  categories: string[];
+}
+
+const { categories } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+
+const allLabel = lang === 'it' ? 'Tutto' : 'All';
+const counterTextSingular = lang === 'it' ? 'creazione' : 'item';
+const counterTextPlural = lang === 'it' ? 'creazioni' : 'items';
+---
+
+<div class="shop-filters mb-10" data-counter-singular={counterTextSingular} data-counter-plural={counterTextPlural}>
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      data-filter="all"
+      class="filter-chip is-active px-4 py-2 rounded-full border border-[color-mix(in_oklab,var(--color-ink)_15%,transparent)] text-sm hover:border-[color:var(--color-clay)] transition-all"
+    >
+      {allLabel}
+    </button>
+    {categories.map((cat) => (
+      <button
+        type="button"
+        data-filter={cat}
+        class="filter-chip px-4 py-2 rounded-full border border-[color-mix(in_oklab,var(--color-ink)_15%,transparent)] text-sm hover:border-[color:var(--color-clay)] transition-all"
+      >
+        {cat}
+      </button>
+    ))}
+    <span class="ml-auto text-sm text-[color:var(--color-ink-soft)]" data-shop-counter>
+    </span>
+  </div>
+</div>
+
+<style>
+  .filter-chip.is-active {
+    background: var(--color-clay);
+    color: var(--color-cream);
+    border-color: var(--color-clay);
+  }
+  .product-grid {
+    display: grid;
+    transition: opacity 0.25s ease;
+  }
+  .product-grid.is-filtering {
+    opacity: 0.4;
+  }
+  [data-product-item] {
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  [data-product-item][hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  function initShopFilters() {
+    const filters = document.querySelector<HTMLElement>('.shop-filters');
+    if (!filters) return;
+
+    const chips = filters.querySelectorAll<HTMLButtonElement>('.filter-chip');
+    const grid = document.querySelector<HTMLElement>('.product-grid');
+    const counter = filters.querySelector<HTMLElement>('[data-shop-counter]');
+    if (!grid || !counter) return;
+
+    const singular = filters.dataset.counterSingular || 'item';
+    const plural = filters.dataset.counterPlural || 'items';
+
+    const updateCounter = () => {
+      const visible = grid.querySelectorAll<HTMLElement>('[data-product-item]:not([hidden])').length;
+      counter.textContent = `${visible} ${visible === 1 ? singular : plural}`;
+    };
+
+    const applyFilter = (filter: string) => {
+      grid.classList.add('is-filtering');
+      window.setTimeout(() => {
+        grid.querySelectorAll<HTMLElement>('[data-product-item]').forEach((item) => {
+          const cats = (item.dataset.category || '').split('|');
+          item.hidden = filter !== 'all' && !cats.includes(filter);
+        });
+        updateCounter();
+        grid.classList.remove('is-filtering');
+      }, 180);
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        applyFilter(chip.dataset.filter || 'all');
+      });
+    });
+
+    updateCounter();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initShopFilters);
+  } else {
+    initShopFilters();
+  }
+  document.addEventListener('astro:page-load', initShopFilters);
+</script>

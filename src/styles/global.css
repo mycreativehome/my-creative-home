@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+@theme {
+  /* Light: warm off-white, almost neutral. No more pink wash. */
+  --color-cream: #fbf9f4;
+  --color-cream-dark: #efece4;
+  --color-blush: #f6f3ec;
+  --color-blush-soft: #faf8f2;
+  --color-blush-dark: #e4dfd4;
+  --color-clay: #c47766;
+  --color-clay-dark: #a45a4b;
+  --color-ink: #1c1a17;
+  --color-ink-soft: #5a534b;
+  --color-sage: #8a9a7b;
+
+  --font-display: "Fraunces", "Cormorant Garamond", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+}
+
+html[data-theme="dark"] {
+  /* Minimal dark mode: only the page background goes dark and the page-level
+     text flips to light. Brand surfaces (header, footer, cards, bottom nav)
+     keep their original colors via scoped resets below. */
+  --color-blush: #161412;
+  --color-blush-soft: #1c1a18;
+  --color-blush-dark: #22201e;
+  --color-ink: #ece6dc;
+  --color-ink-soft: #b5ab9d;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-blush);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-feature-settings: "ss01", "cv02";
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  ::selection {
+    background: var(--color-clay);
+    color: var(--color-cream);
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+  *:focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+  @media (min-width: 640px) {
+    padding-inline: 2rem;
+  }
+}
+
+.brand-img {
+  filter: sepia(0.1) saturate(0.92) contrast(0.97);
+}
+
+html[data-theme="dark"] .brand-img {
+  filter: brightness(0.88) saturate(0.85) contrast(0.95);
+}
+
+/* Tighten vertical spacing on mobile: every section currently uses large
+   py-20/24/32 utilities which feel airy on phone screens. Halve them under
+   the sm breakpoint without touching each page individually. */
+@media (max-width: 639px) {
+  section.py-20,
+  section.py-24 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+  section.py-32 { padding-top: 3rem; padding-bottom: 3rem; }
+  section.pb-20 { padding-bottom: 2.5rem; }
+  section.pb-24 { padding-bottom: 2.5rem; }
+  section.pt-16 { padding-top: 2.5rem; }
+  footer.mt-24 { margin-top: 2.5rem; }
+  .mb-16 { margin-bottom: 2rem; }
+  .mb-12 { margin-bottom: 1.5rem; }
+  .gap-12 { gap: 1.75rem; }
+}
+
+/* Light-surface islands in dark mode: cards, mobile menu, bottom nav, etc.
+   keep their original cream/clay colors, so we restore ink to its dark value
+   so text inside remains readable on the light surface. Header and footer
+   already use cream text (not ink) so they don't need to be in this list. */
+html[data-theme="dark"] .card-soft,
+html[data-theme="dark"] .bottom-nav,
+html[data-theme="dark"] .mobile-menu,
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] footer {
+  --color-ink: #2b231d;
+  --color-ink-soft: #5b4e44;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, currentColor 30%, transparent);
+  color: var(--color-cream);
+  background: transparent;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  border-color: color-mix(in oklab, currentColor 60%, transparent);
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: block; }
+html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+.theme-toggle-mobile {
+  color: var(--color-ink);
+  border-color: color-mix(in oklab, var(--color-ink) 25%, transparent);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+  font-weight: 500;
+}
+
+.display-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "opsz" 144;
+}
+
+.kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  font-weight: 500;
+}
+
+.section-number {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--color-clay);
+  font-weight: 500;
+}
+
+.underline-wave {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6'><path d='M0 3 Q 25 0 50 3 T 100 3' fill='none' stroke='%23c9847b' stroke-width='2' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 6px;
+  padding-bottom: 8px;
+}
+
+.hand-arrow {
+  display: inline-block;
+  width: 60px;
+  height: 18px;
+  vertical-align: middle;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'><path d='M2 12 Q 30 2 60 12 M55 8 L60 12 L55 16' fill='none' stroke='%23c9847b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.hand-arrow-sm {
+  display: inline-block;
+  width: 38px;
+  height: 12px;
+  vertical-align: -2px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'><path d='M2 12 Q 30 2 60 12 M55 8 L60 12 L55 16' fill='none' stroke='%23c9847b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.hand-arrow-curve {
+  width: 60px;
+  height: 50px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'><path d='M55 4 Q 50 30 25 42 M30 36 L25 42 L30 47' fill='none' stroke='%23c9847b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform: translateX(-30px);
+}
+
+.handnote {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: var(--color-clay);
+  line-height: 1.2;
+}
+
+.stitch-border {
+  border: 2px dashed color-mix(in oklab, var(--color-clay) 65%, transparent);
+  border-radius: var(--radius-card);
+}
+.stitch-frame {
+  position: relative;
+}
+.stitch-frame::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed color-mix(in oklab, var(--color-cream) 80%, transparent);
+  border-radius: calc(var(--radius-card) - 4px);
+  pointer-events: none;
+  z-index: 2;
+}
+.divider-stitch {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--color-clay);
+}
+.divider-stitch::before,
+.divider-stitch::after {
+  content: '';
+  flex: 1;
+  height: 0;
+  border-top: 1.5px dashed color-mix(in oklab, var(--color-clay) 55%, transparent);
+}
+.bg-blush-pattern {
+  background-color: var(--color-blush-soft);
+  background-image:
+    radial-gradient(circle at 1.5px 1.5px, color-mix(in oklab, var(--color-clay) 25%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+.card-soft {
+  background: color-mix(in oklab, var(--color-cream) 92%, var(--color-blush) 8%);
+  border: 1px solid color-mix(in oklab, var(--color-clay) 18%, transparent);
+  border-radius: var(--radius-card);
+}
+.scrollbar-hidden { scrollbar-width: none; }
+.scrollbar-hidden::-webkit-scrollbar { display: none; }
+
+.h-snap {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-padding-left: 1.25rem;
+  padding-bottom: 0.5rem;
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+}
+.h-snap::-webkit-scrollbar { display: none; }
+.h-snap > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+@media (min-width: 640px) {
+  .h-snap {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    scroll-padding-left: 2rem;
+  }
+}
+
+.deco-sprig {
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'><path d='M3 22 Q 20 8 56 18' fill='none' stroke='%23c9847b' stroke-width='1.6' stroke-linecap='round'/><circle cx='12' cy='17' r='2' fill='%23c9847b'/><circle cx='24' cy='12' r='2.2' fill='%238a9a7b'/><circle cx='36' cy='13' r='2' fill='%23c9847b'/><circle cx='48' cy='17' r='2.2' fill='%238a9a7b'/></svg>");
+  background-repeat: no-repeat;
+  background-size: contain;
+  vertical-align: middle;
+}
+
+.post-article > div > div > p:first-of-type::first-letter {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  line-height: 0.85;
+  float: left;
+  padding: 0.4rem 0.7rem 0 0;
+  color: var(--color-clay);
+  font-weight: 500;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-blush);
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--color-clay) 50%, transparent);
+  border-radius: 999px;
+  border: 2px solid var(--color-blush);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--color-ink) 35%, transparent);
+}

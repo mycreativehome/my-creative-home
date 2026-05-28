@@ -1,0 +1,204 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createServerSupabase, getSession } from '../../lib/supabase';
+import { getAllContent, clearContentCache } from '../../lib/content';
+
+const ctx = { cookies: Astro.cookies, request: Astro.request };
+const user = await getSession(ctx);
+const userEmail = user?.email ?? '';
+
+let status: 'idle' | 'saved' | 'error' = 'idle';
+let errorMsg = '';
+
+if (Astro.request.method === 'POST') {
+  try {
+    const formData = await Astro.request.formData();
+    const supabase = createServerSupabase(ctx);
+    const updates: { key: string; value_it: string | null; value_en: string | null }[] = [];
+
+    for (const [field, value] of formData.entries()) {
+      const match = field.match(/^block:(.+):(it|en)$/);
+      if (!match) continue;
+      const key = match[1];
+      const locale = match[2];
+      const stringValue = String(value).trim();
+      let existing = updates.find((u) => u.key === key);
+      if (!existing) {
+        existing = { key, value_it: null, value_en: null };
+        updates.push(existing);
+      }
+      if (locale === 'it') existing.value_it = stringValue || null;
+      else existing.value_en = stringValue || null;
+    }
+
+    for (const upd of updates) {
+      const { error } = await supabase
+        .from('content_blocks')
+        .update({ value_it: upd.value_it, value_en: upd.value_en, updated_at: new Date().toISOString() })
+        .eq('key', upd.key);
+      if (error) throw new Error(error.message);
+    }
+
+    clearContentCache();
+    status = 'saved';
+  } catch (err) {
+    status = 'error';
+    errorMsg = err instanceof Error ? err.message : 'Errore sconosciuto.';
+  }
+}
+
+const content = await getAllContent(true);
+const allBlocks = [...content.values()].sort((a, b) => a.key.localeCompare(b.key));
+
+const grouped = new Map<string, typeof allBlocks>();
+for (const block of allBlocks) {
+  const group = block.key.split('.')[0];
+  if (!grouped.has(group)) grouped.set(group, []);
+  grouped.get(group)!.push(block);
+}
+
+const groupLabels: Record<string, string> = {
+  home: 'Home',
+  about: 'Chi sono',
+  contact: 'Contatti',
+};
+---
+
+<AdminLayout title="Contenuti" userEmail={userEmail}>
+  <header class="admin-page-header">
+    <h1 class="admin-page-title">Contenuti del sito</h1>
+    <p class="admin-page-subtitle">Modifica i testi delle pagine. Le modifiche compaiono sul sito subito dopo il salvataggio.</p>
+  </header>
+
+  {status === 'saved' && (
+    <div class="admin-alert admin-alert-success" style="margin-bottom: 1.5rem;">
+      Modifiche salvate ✨ — il sito è aggiornato.
+    </div>
+  )}
+  {status === 'error' && (
+    <div class="admin-alert admin-alert-error" style="margin-bottom: 1.5rem;">
+      Errore: {errorMsg}
+    </div>
+  )}
+
+  <form method="post" class="content-form">
+    {[...grouped.entries()].map(([group, blocks]) => (
+      <section class="content-group">
+        <h2 class="content-group-title">{groupLabels[group] ?? group}</h2>
+        <div class="content-blocks">
+          {blocks.map((block) => (
+            <div class="content-block">
+              {block.description && <div class="content-block-desc">{block.description}</div>}
+              <div class="content-block-key">{block.key}</div>
+              <div class="content-block-fields">
+                <div class="content-field">
+                  <label class="admin-label" for={`it-${block.key}`}>Italiano</label>
+                  <textarea
+                    id={`it-${block.key}`}
+                    name={`block:${block.key}:it`}
+                    class="admin-textarea content-textarea"
+                    rows="2"
+                  >{block.value_it ?? ''}</textarea>
+                </div>
+                <div class="content-field">
+                  <label class="admin-label" for={`en-${block.key}`}>English</label>
+                  <textarea
+                    id={`en-${block.key}`}
+                    name={`block:${block.key}:en`}
+                    class="admin-textarea content-textarea"
+                    rows="2"
+                    placeholder="(facoltativo — se vuoto, mostra l'italiano)"
+                  >{block.value_en ?? ''}</textarea>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <div class="content-save-bar">
+      <button type="submit" class="admin-btn admin-btn-primary">Salva tutte le modifiche</button>
+    </div>
+  </form>
+
+  <style>
+    .content-form {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .content-group {
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem;
+    }
+    .content-group-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 1.25rem;
+      margin: 0 0 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--admin-border);
+      letter-spacing: -0.01em;
+    }
+    .content-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .content-block {
+      padding: 1rem 0;
+      border-top: 1px dashed var(--admin-border);
+    }
+    .content-block:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .content-block-desc {
+      font-size: 0.85rem;
+      color: var(--admin-ink);
+      margin-bottom: 0.35rem;
+      font-weight: 500;
+    }
+    .content-block-key {
+      font-family: monospace;
+      font-size: 0.7rem;
+      color: var(--admin-ink-soft);
+      margin-bottom: 0.75rem;
+      opacity: 0.6;
+    }
+    .content-block-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    @media (max-width: 760px) {
+      .content-block-fields { grid-template-columns: 1fr; }
+    }
+    .content-textarea {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      min-height: 64px;
+    }
+    .content-save-bar {
+      position: sticky;
+      bottom: 1rem;
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border-strong);
+      border-radius: 999px;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+      box-shadow: var(--admin-shadow-md);
+    }
+    @media (max-width: 900px) {
+      .content-save-bar {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem);
+      }
+    }
+  </style>
+</AdminLayout>

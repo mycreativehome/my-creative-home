@@ -1,0 +1,197 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { createServerSupabase, getSession } from '../../../lib/supabase';
+
+const ctx = { cookies: Astro.cookies, request: Astro.request };
+const user = await getSession(ctx);
+const userEmail = user?.email ?? '';
+
+const supabase = createServerSupabase(ctx);
+
+let deletedSlug = Astro.url.searchParams.get('deleted');
+let saved = Astro.url.searchParams.get('saved');
+
+const { data: products } = await supabase
+  .from('products')
+  .select('id, slug, name_it, available, featured, images, sort_order, updated_at')
+  .order('sort_order', { ascending: true });
+
+const items = products ?? [];
+---
+
+<AdminLayout title="Prodotti" userEmail={userEmail}>
+  <header class="admin-page-header" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap;">
+    <div>
+      <h1 class="admin-page-title">Prodotti</h1>
+      <p class="admin-page-subtitle">{items.length} {items.length === 1 ? 'prodotto' : 'prodotti'} nel catalogo.</p>
+    </div>
+    <a href="/admin/prodotti/nuovo" class="admin-btn admin-btn-primary">+ Nuovo prodotto</a>
+  </header>
+
+  {saved && (
+    <div class="admin-alert admin-alert-success" style="margin-bottom: 1.25rem;">
+      Prodotto salvato.
+    </div>
+  )}
+  {deletedSlug && (
+    <div class="admin-alert admin-alert-info" style="margin-bottom: 1.25rem;">
+      Prodotto eliminato: <code>{deletedSlug}</code>
+    </div>
+  )}
+
+  {items.length === 0 ? (
+    <div class="empty-state">
+      <p>Ancora nessun prodotto.</p>
+      <a href="/admin/prodotti/nuovo" class="admin-btn admin-btn-primary">Aggiungi il primo</a>
+    </div>
+  ) : (
+    <div class="products-grid">
+      {items.map((p: any) => {
+        const cover = (p.images?.[0]) ?? null;
+        return (
+          <a href={`/admin/prodotti/${p.id}`} class="product-card">
+            <div class="product-cover">
+              {cover ? (
+                <img src={cover} alt="" loading="lazy" />
+              ) : (
+                <div class="product-cover-empty">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="9" r="1.5" />
+                    <path d="m21 15-5-5L5 21" />
+                  </svg>
+                </div>
+              )}
+              <div class="product-badges">
+                {p.featured && <span class="badge badge-clay">In evidenza</span>}
+                {!p.available && <span class="badge badge-ink">Esaurito</span>}
+              </div>
+            </div>
+            <div class="product-info">
+              <div class="product-name">{p.name_it}</div>
+              <div class="product-bottom">
+                <span class="product-slug">{p.slug}</span>
+              </div>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  )}
+
+  <style>
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 640px) {
+      .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+      }
+    }
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      border-radius: 14px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    .product-card:hover {
+      border-color: var(--admin-clay);
+      transform: translateY(-2px);
+      box-shadow: var(--admin-shadow-md);
+    }
+    .product-cover {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: var(--admin-surface-muted);
+      overflow: hidden;
+    }
+    .product-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .product-card:hover .product-cover img {
+      transform: scale(1.03);
+    }
+    .product-cover-empty {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: color-mix(in oklab, var(--admin-ink-soft) 50%, transparent);
+    }
+    .product-badges {
+      position: absolute;
+      top: 0.55rem;
+      left: 0.55rem;
+      right: 0.55rem;
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .badge {
+      font-size: 0.62rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .badge-clay {
+      background: color-mix(in oklab, var(--admin-clay) 88%, transparent);
+      color: white;
+    }
+    .badge-ink {
+      background: color-mix(in oklab, var(--admin-ink) 88%, transparent);
+      color: white;
+    }
+    .product-info {
+      padding: 0.85rem 1rem 1rem;
+    }
+    .product-name {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+      line-height: 1.25;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.005em;
+    }
+    .product-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .product-slug {
+      font-family: monospace;
+      font-size: 0.68rem;
+      color: var(--admin-ink-soft);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 60%;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--admin-ink-soft);
+    }
+    .empty-state .admin-btn { margin-top: 1rem; }
+  </style>
+</AdminLayout>

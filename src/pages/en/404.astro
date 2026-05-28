@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/Button.astro';
+---
+
+<Layout title="Page not found" description="The page you're looking for doesn't exist or has been moved.">
+  <section class="container-page py-32 text-center">
+    <div class="text-7xl sm:text-9xl font-display text-[color:var(--color-clay)]/30 mb-2">404</div>
+    <h1 class="text-3xl sm:text-4xl mb-4">Oops, I couldn't find this page</h1>
+    <p class="text-lg text-[color:var(--color-ink-soft)] max-w-md mx-auto mb-10">
+      Maybe the link has changed, or the creation already left for its new home.
+    </p>
+    <div class="flex flex-wrap gap-3 justify-center">
+      <Button href="/en/" variant="primary">Back to home</Button>
+      <Button href="/en/shop/" variant="ghost">See the creations</Button>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,151 @@
+---
+---
+
+<div
+  id="lightbox"
+  class="lightbox fixed inset-0 z-[60] bg-[rgba(20,15,10,0.92)] backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Galleria immagini"
+>
+  <button
+    type="button"
+    data-lightbox-close
+    class="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-10"
+    aria-label="Chiudi"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    data-lightbox-prev
+    class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-10"
+    aria-label="Precedente"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    data-lightbox-next
+    class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-10"
+    aria-label="Successivo"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <div class="lightbox-stage">
+    <img id="lightbox-image" src="" alt="" />
+  </div>
+
+  <div class="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs uppercase tracking-wider text-white/70 z-10" data-lightbox-counter></div>
+</div>
+
+<style>
+  .lightbox {
+    display: none;
+  }
+  .lightbox.is-open {
+    display: block;
+    animation: lb-fade 0.25s ease;
+  }
+  .lightbox-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 3.5rem;
+  }
+  @media (max-width: 640px) {
+    .lightbox-stage {
+      padding: 3.5rem 1rem;
+    }
+  }
+  #lightbox-image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: lb-zoom 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes lb-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes lb-zoom {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+</style>
+
+<script>
+  function initLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    const image = document.getElementById('lightbox-image') as HTMLImageElement | null;
+    const counter = document.querySelector<HTMLElement>('[data-lightbox-counter]');
+    const btnClose = document.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+    const btnPrev = document.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+    const btnNext = document.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+    if (!lightbox || !image) return;
+
+    const items = Array.from(document.querySelectorAll<HTMLImageElement>('[data-lightbox-item]'));
+    if (!items.length) return;
+
+    let idx = 0;
+
+    const show = (i: number) => {
+      idx = (i + items.length) % items.length;
+      const src = items[idx].dataset.lightboxSrc || items[idx].src;
+      image.src = src;
+      image.alt = items[idx].alt || '';
+      if (counter) counter.textContent = `${idx + 1} / ${items.length}`;
+    };
+
+    const open = (i: number) => {
+      show(i);
+      lightbox.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const close = () => {
+      lightbox.classList.remove('is-open');
+      document.body.style.overflow = '';
+    };
+
+    items.forEach((img, i) => {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', () => open(i));
+    });
+    btnClose?.addEventListener('click', close);
+    btnPrev?.addEventListener('click', () => show(idx - 1));
+    btnNext?.addEventListener('click', () => show(idx + 1));
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') show(idx + 1);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLightbox);
+  } else {
+    initLightbox();
+  }
+  document.addEventListener('astro:page-load', initLightbox);
+</script>

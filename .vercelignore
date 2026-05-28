@@ -1,0 +1,7 @@
+studio/
+instagram_dump/
+node_modules/
+.env
+.env.local
+dist/
+.astro/

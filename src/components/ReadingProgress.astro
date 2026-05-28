@@ -1,0 +1,34 @@
+---
+---
+
+<div id="reading-progress" class="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none">
+  <div id="reading-progress-fill" class="h-full bg-[color:var(--color-clay)] origin-left scale-x-0 transition-transform duration-150 ease-out"></div>
+</div>
+
+<script>
+  function initReadingProgress() {
+    const fill = document.getElementById('reading-progress-fill');
+    if (!fill) return;
+    const article = document.querySelector('article');
+    if (!article) return;
+
+    const update = () => {
+      const rect = article.getBoundingClientRect();
+      const total = article.offsetHeight - window.innerHeight;
+      const scrolled = -rect.top;
+      const progress = Math.max(0, Math.min(1, scrolled / total));
+      fill.style.transform = `scaleX(${progress})`;
+    };
+
+    update();
+    document.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initReadingProgress);
+  } else {
+    initReadingProgress();
+  }
+  document.addEventListener('astro:page-load', initReadingProgress);
+</script>

@@ -1,0 +1,105 @@
+---
+import { getLangFromUrl, useTranslations, localizedPath } from '../i18n/utils';
+import { SITE } from '../consts';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+
+const name = SITE.name;
+const tagline = t('footer.tagline');
+const email = SITE.email;
+const instagram = SITE.instagram;
+const facebook = SITE.facebook;
+
+const quickLinks = [
+  { key: 'shop', label: t('nav.shop') },
+  { key: 'blog', label: t('nav.blog') },
+  { key: 'about', label: t('nav.about') },
+  { key: 'contact', label: t('nav.contact') },
+] as const;
+---
+
+<footer class="mt-24 relative text-[color:var(--color-cream)] bg-[color-mix(in_oklab,var(--color-clay-dark)_92%,var(--color-ink)_8%)]">
+  <div class="container-page py-8 sm:py-10 grid gap-6 sm:gap-8 sm:grid-cols-[1fr_auto] items-center">
+    <div class="flex items-center gap-4 min-w-0">
+      <img
+        src="/branding/logo_bianco.png"
+        alt={name}
+        width="44"
+        height="44"
+        class="h-10 sm:h-11 w-auto shrink-0"
+        loading="lazy"
+      />
+      <div class="min-w-0">
+        <p class="font-display italic text-base sm:text-lg leading-tight">{name}</p>
+        <p class="text-xs sm:text-sm opacity-75 truncate">{tagline}</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3 sm:justify-end">
+      {instagram && (
+        <a href={instagram} target="_blank" rel="noopener" aria-label="Instagram" class="footer-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+          </svg>
+        </a>
+      )}
+      {facebook && (
+        <a href={facebook} target="_blank" rel="noopener" aria-label="Facebook" class="footer-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5H14z" />
+          </svg>
+        </a>
+      )}
+      {email && (
+        <a href={`mailto:${email}`} aria-label={lang === 'it' ? 'Email' : 'Email'} class="footer-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M3.5 7l8.5 6 8.5-6" />
+          </svg>
+        </a>
+      )}
+      <a
+        href={localizedPath('contact', lang)}
+        class="footer-cta inline-flex items-center gap-2 rounded-full bg-[color:var(--color-cream)] text-[color:var(--color-clay-dark)] px-4 py-2 text-xs sm:text-sm font-medium hover:bg-[color-mix(in_oklab,var(--color-cream)_85%,var(--color-clay)_15%)] transition-colors"
+      >
+        {lang === 'it' ? 'Scrivimi' : 'Get in touch'}
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="border-t border-[color-mix(in_oklab,var(--color-cream)_15%,transparent)]">
+    <div class="container-page py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 opacity-85">
+        {quickLinks.map((item) => (
+          <a href={localizedPath(item.key, lang)} class="hover:opacity-100 hover:underline underline-offset-4 transition-opacity">{item.label}</a>
+        ))}
+      </nav>
+      <span class="opacity-65">© {year} {name} — {t('footer.rights')}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklab, var(--color-cream) 25%, transparent);
+    color: var(--color-cream);
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .footer-icon:hover {
+    background: color-mix(in oklab, var(--color-cream) 12%, transparent);
+    border-color: color-mix(in oklab, var(--color-cream) 50%, transparent);
+  }
+</style>

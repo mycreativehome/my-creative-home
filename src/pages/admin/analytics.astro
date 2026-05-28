@@ -1,0 +1,476 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createServerSupabase, getSession } from '../../lib/supabase';
+
+const ctx = { cookies: Astro.cookies, request: Astro.request };
+const user = await getSession(ctx);
+const userEmail = user?.email ?? '';
+
+const validPeriods = ['today', '7d', '30d', '90d'] as const;
+type Period = typeof validPeriods[number];
+const requestedPeriod = Astro.url.searchParams.get('period') as Period | null;
+const period: Period = validPeriods.includes(requestedPeriod as Period) ? (requestedPeriod as Period) : '7d';
+
+const periodLabel: Record<Period, string> = {
+  today: 'Oggi',
+  '7d': 'Ultimi 7 giorni',
+  '30d': 'Ultimi 30 giorni',
+  '90d': 'Ultimi 90 giorni',
+};
+const periodDays: Record<Period, number> = { today: 1, '7d': 7, '30d': 30, '90d': 90 };
+
+const days = periodDays[period];
+const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+const sinceIso = since.toISOString();
+
+const prevSince = new Date(since.getTime() - days * 24 * 60 * 60 * 1000);
+const prevSinceIso = prevSince.toISOString();
+const prevUntilIso = since.toISOString();
+
+const supabase = createServerSupabase(ctx);
+
+const [
+  visitsRes,
+  prevVisitsRes,
+  sessionsRes,
+  prevSessionsRes,
+  waRes,
+  prevWaRes,
+  productViewsRes,
+  topPathsRes,
+  topProductsRes,
+  topReferrersRes,
+  topWaSourcesRes,
+  dailySeriesRes,
+] = await Promise.all([
+  supabase.from('events').select('id', { count: 'exact', head: true })
+    .eq('event', 'page_view').gte('created_at', sinceIso),
+  supabase.from('events').select('id', { count: 'exact', head: true })
+    .eq('event', 'page_view').gte('created_at', prevSinceIso).lt('created_at', prevUntilIso),
+  supabase.from('events').select('session_id')
+    .eq('event', 'page_view').gte('created_at', sinceIso),
+  supabase.from('events').select('session_id')
+    .eq('event', 'page_view').gte('created_at', prevSinceIso).lt('created_at', prevUntilIso),
+  supabase.from('events').select('id', { count: 'exact', head: true })
+    .eq('event', 'whatsapp_click').gte('created_at', sinceIso),
+  supabase.from('events').select('id', { count: 'exact', head: true })
+    .eq('event', 'whatsapp_click').gte('created_at', prevSinceIso).lt('created_at', prevUntilIso),
+  supabase.from('events').select('id', { count: 'exact', head: true })
+    .eq('event', 'product_view').gte('created_at', sinceIso),
+  supabase.from('events').select('path')
+    .eq('event', 'page_view').gte('created_at', sinceIso).not('path', 'is', null),
+  supabase.from('events').select('props')
+    .eq('event', 'product_view').gte('created_at', sinceIso),
+  supabase.from('events').select('referrer')
+    .eq('event', 'page_view').gte('created_at', sinceIso).not('referrer', 'is', null),
+  supabase.from('events').select('props,path')
+    .eq('event', 'whatsapp_click').gte('created_at', sinceIso),
+  supabase.from('events').select('created_at')
+    .eq('event', 'page_view').gte('created_at', sinceIso).order('created_at', { ascending: true }),
+]);
+
+const visits = visitsRes.count ?? 0;
+const prevVisits = prevVisitsRes.count ?? 0;
+const visitsDelta = prevVisits === 0 ? null : Math.round(((visits - prevVisits) / prevVisits) * 100);
+
+const sessions = new Set((sessionsRes.data ?? []).map((r: any) => r.session_id).filter(Boolean)).size;
+const prevSessions = new Set((prevSessionsRes.data ?? []).map((r: any) => r.session_id).filter(Boolean)).size;
+const sessionsDelta = prevSessions === 0 ? null : Math.round(((sessions - prevSessions) / prevSessions) * 100);
+
+const waClicks = waRes.count ?? 0;
+const prevWaClicks = prevWaRes.count ?? 0;
+const waDelta = prevWaClicks === 0 ? null : Math.round(((waClicks - prevWaClicks) / prevWaClicks) * 100);
+
+const productViews = productViewsRes.count ?? 0;
+
+function topN<T>(rows: T[], getKey: (r: T) => string | null | undefined, n = 5): { key: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    const k = getKey(r);
+    if (!k) continue;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([key, count]) => ({ key, count }));
+}
+
+const topPaths = topN(topPathsRes.data ?? [], (r: any) => r.path);
+const topProducts = topN(topProductsRes.data ?? [], (r: any) => r.props?.slug);
+const topReferrers = topN(
+  topReferrersRes.data ?? [],
+  (r: any) => {
+    try {
+      const u = new URL(r.referrer);
+      return u.hostname.replace(/^www\./, '');
+    } catch { return null; }
+  }
+);
+const topWaSources = topN(
+  topWaSourcesRes.data ?? [],
+  (r: any) => r.props?.source || r.path || null
+);
+
+// Build daily series for the last `days` days
+const dailyMap = new Map<string, number>();
+for (let i = 0; i < days; i++) {
+  const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+  const key = d.toISOString().slice(0, 10);
+  dailyMap.set(key, 0);
+}
+for (const row of (dailySeriesRes.data ?? []) as any[]) {
+  const key = String(row.created_at).slice(0, 10);
+  if (dailyMap.has(key)) dailyMap.set(key, (dailyMap.get(key) ?? 0) + 1);
+}
+const dailySeries = [...dailyMap.entries()]
+  .sort((a, b) => a[0].localeCompare(b[0]))
+  .map(([date, count]) => ({ date, count }));
+const maxDaily = Math.max(1, ...dailySeries.map((d) => d.count));
+
+const conversion = sessions === 0 ? 0 : (waClicks / sessions) * 100;
+
+function fmtNum(n: number) { return n.toLocaleString('it-IT'); }
+function fmtDelta(d: number | null) {
+  if (d === null) return '—';
+  const sign = d >= 0 ? '↑' : '↓';
+  return `${sign}${Math.abs(d)}%`;
+}
+function deltaClass(d: number | null) {
+  if (d === null) return '';
+  return d >= 0 ? 'is-up' : 'is-down';
+}
+
+function formatDateLabel(iso: string) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+}
+---
+
+<AdminLayout title="Analytics" userEmail={userEmail}>
+  <header class="admin-page-header">
+    <h1 class="admin-page-title">Analytics</h1>
+    <p class="admin-page-subtitle">Cosa fanno le persone sul tuo sito.</p>
+  </header>
+
+  <nav class="period-tabs">
+    {validPeriods.map((p) => (
+      <a href={`?period=${p}`} class:list={['period-tab', { 'is-active': p === period }]}>{periodLabel[p]}</a>
+    ))}
+  </nav>
+
+  <section class="metrics">
+    <div class="metric">
+      <div class="metric-label">Visite</div>
+      <div class="metric-value">{fmtNum(visits)}</div>
+      <div class={`metric-delta ${deltaClass(visitsDelta)}`}>{fmtDelta(visitsDelta)} vs precedente</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Persone uniche</div>
+      <div class="metric-value">{fmtNum(sessions)}</div>
+      <div class={`metric-delta ${deltaClass(sessionsDelta)}`}>{fmtDelta(sessionsDelta)} vs precedente</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Click WhatsApp</div>
+      <div class="metric-value">{fmtNum(waClicks)}</div>
+      <div class={`metric-delta ${deltaClass(waDelta)}`}>{fmtDelta(waDelta)} vs precedente</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Prodotti aperti</div>
+      <div class="metric-value">{fmtNum(productViews)}</div>
+      <div class="metric-delta">conversione {conversion.toFixed(1)}%</div>
+    </div>
+  </section>
+
+  <section class="chart-card">
+    <div class="chart-header">
+      <h2 class="section-title">Visite per giorno</h2>
+      <div class="chart-legend">{fmtNum(visits)} totali · {periodLabel[period].toLowerCase()}</div>
+    </div>
+    <div class="chart-bars" role="img" aria-label="Grafico a barre delle visite giornaliere">
+      {dailySeries.map((d) => {
+        const heightPct = (d.count / maxDaily) * 100;
+        return (
+          <div class="chart-col" title={`${formatDateLabel(d.date)}: ${d.count}`}>
+            <div class="chart-bar" style={`height: ${heightPct}%`}>
+              <span class="chart-bar-val">{d.count > 0 ? d.count : ''}</span>
+            </div>
+            <div class="chart-label">{formatDateLabel(d.date)}</div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="lists">
+    <div class="list-card">
+      <h3 class="list-title">Pagine più viste</h3>
+      {topPaths.length === 0 ? (
+        <p class="list-empty">Ancora nessun dato.</p>
+      ) : (
+        <ul class="list-rows">
+          {topPaths.map((p) => (
+            <li class="list-row">
+              <span class="list-row-key">{p.key}</span>
+              <span class="list-row-bar" style={`--w: ${(p.count / topPaths[0].count) * 100}%`}></span>
+              <span class="list-row-val">{p.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <div class="list-card">
+      <h3 class="list-title">Prodotti più visti</h3>
+      {topProducts.length === 0 ? (
+        <p class="list-empty">Ancora nessun dato.</p>
+      ) : (
+        <ul class="list-rows">
+          {topProducts.map((p) => (
+            <li class="list-row">
+              <span class="list-row-key">{p.key}</span>
+              <span class="list-row-bar" style={`--w: ${(p.count / topProducts[0].count) * 100}%`}></span>
+              <span class="list-row-val">{p.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <div class="list-card">
+      <h3 class="list-title">Da dove arrivano</h3>
+      {topReferrers.length === 0 ? (
+        <p class="list-empty">La maggior parte arriva direttamente o non condivide la fonte.</p>
+      ) : (
+        <ul class="list-rows">
+          {topReferrers.map((r) => (
+            <li class="list-row">
+              <span class="list-row-key">{r.key}</span>
+              <span class="list-row-bar" style={`--w: ${(r.count / topReferrers[0].count) * 100}%`}></span>
+              <span class="list-row-val">{r.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <div class="list-card">
+      <h3 class="list-title">Click WhatsApp da</h3>
+      {topWaSources.length === 0 ? (
+        <p class="list-empty">Nessun click ancora — torna a controllare.</p>
+      ) : (
+        <ul class="list-rows">
+          {topWaSources.map((r) => (
+            <li class="list-row">
+              <span class="list-row-key">{r.key}</span>
+              <span class="list-row-bar" style={`--w: ${(r.count / topWaSources[0].count) * 100}%`}></span>
+              <span class="list-row-val">{r.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <style>
+    .period-tabs {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+    .period-tab {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      color: var(--admin-ink-soft);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .period-tab:hover { border-color: var(--admin-border-strong); color: var(--admin-ink); }
+    .period-tab.is-active {
+      background: var(--admin-ink);
+      border-color: var(--admin-ink);
+      color: white;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+    @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .metrics { grid-template-columns: 1fr; } }
+    .metric {
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+    .metric-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--admin-ink-soft);
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    .metric-value {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 1.9rem;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .metric-delta {
+      font-size: 0.75rem;
+      color: var(--admin-ink-soft);
+    }
+    .metric-delta.is-up { color: var(--admin-success); }
+    .metric-delta.is-down { color: var(--admin-danger); }
+
+    .chart-card {
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 1.15rem;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .chart-legend {
+      font-size: 0.8rem;
+      color: var(--admin-ink-soft);
+    }
+    .chart-bars {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      align-items: end;
+      gap: 4px;
+      height: 180px;
+    }
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .chart-bar {
+      width: 100%;
+      max-width: 32px;
+      min-height: 2px;
+      background: linear-gradient(180deg, var(--admin-clay) 0%, color-mix(in oklab, var(--admin-clay) 75%, var(--admin-clay-dark)) 100%);
+      border-radius: 6px 6px 2px 2px;
+      position: relative;
+      transition: opacity 0.15s;
+    }
+    .chart-col:hover .chart-bar { opacity: 0.85; }
+    .chart-bar-val {
+      position: absolute;
+      top: -1.1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      color: var(--admin-ink-soft);
+      font-weight: 500;
+    }
+    .chart-label {
+      font-size: 0.65rem;
+      color: var(--admin-ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .lists {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    @media (min-width: 1200px) { .lists { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 760px) { .lists { grid-template-columns: 1fr; } }
+    .list-card {
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+    }
+    .list-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+      margin: 0 0 1rem;
+      letter-spacing: -0.01em;
+    }
+    .list-empty {
+      color: var(--admin-ink-soft);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .list-rows {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .list-row {
+      display: grid;
+      grid-template-columns: 1fr 80px auto;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .list-row-key {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .list-row-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--admin-clay) 15%, transparent);
+      position: relative;
+      overflow: hidden;
+    }
+    .list-row-bar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: var(--w, 0%);
+      background: var(--admin-clay);
+      border-radius: 999px;
+    }
+    .list-row-val {
+      color: var(--admin-ink-soft);
+      font-variant-numeric: tabular-nums;
+      min-width: 2ch;
+      text-align: right;
+    }
+  </style>
+</AdminLayout>

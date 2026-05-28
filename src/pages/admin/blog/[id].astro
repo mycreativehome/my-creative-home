@@ -1,0 +1,85 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+import { createServerSupabase, getSession } from '../../../lib/supabase';
+import { handlePostForm } from '../../../lib/post-form';
+
+const { id } = Astro.params;
+const ctx = { cookies: Astro.cookies, request: Astro.request };
+const user = await getSession(ctx);
+const userEmail = user?.email ?? '';
+
+const supabase = createServerSupabase(ctx);
+let { data: post } = await supabase.from('posts').select('*').eq('id', id!).maybeSingle();
+
+if (!post) {
+  return Astro.redirect('/admin/blog?notfound=1', 302);
+}
+
+let errorMsg = '';
+const saved = Astro.url.searchParams.get('saved') === '1';
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const result = await handlePostForm(ctx, formData, { id: post.id, slug: post.slug });
+  if ((result.status === 'saved' || result.status === 'deleted') && result.redirectTo) {
+    return Astro.redirect(result.redirectTo, 302);
+  }
+  if (result.status === 'error') errorMsg = result.errorMsg ?? 'Errore sconosciuto.';
+  const refreshed = await supabase.from('posts').select('*').eq('id', id!).maybeSingle();
+  if (refreshed.data) post = refreshed.data;
+}
+
+function fmtDate(iso: string | null): string {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+---
+
+<AdminLayout title={`Modifica: ${post.title_it}`} userEmail={userEmail}>
+  <header class="admin-page-header">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+      <a href="/admin/blog" class="admin-back-link">←</a>
+      <h1 class="admin-page-title" style="margin: 0; font-size: 1.5rem;">{post.title_it}</h1>
+    </div>
+    <p class="admin-page-subtitle">
+      <code>{post.slug}</code>
+      · {post.published ? `Pubblicato il ${fmtDate(post.published_at)}` : 'Bozza'}
+      {post.published && (
+        <> · <a href={`/blog/${post.slug}/`} target="_blank" rel="noopener" style="color: var(--admin-clay);">Vedi sul sito ↗</a></>
+      )}
+    </p>
+  </header>
+
+  {saved && (
+    <div class="admin-alert admin-alert-success" style="margin-bottom: 1.5rem;">
+      Articolo salvato.
+    </div>
+  )}
+  {errorMsg && (
+    <div class="admin-alert admin-alert-error" style="margin-bottom: 1.5rem;">
+      {errorMsg}
+    </div>
+  )}
+
+  <PostForm mode="edit" post={post} />
+
+  <style>
+    .admin-back-link {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border-strong);
+      color: var(--admin-ink-soft);
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .admin-back-link:hover { border-color: var(--admin-clay); color: var(--admin-clay); }
+  </style>
+</AdminLayout>

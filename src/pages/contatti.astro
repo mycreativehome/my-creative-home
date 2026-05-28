@@ -1,0 +1,316 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import Divider from '../components/Divider.astro';
+import Faq from '../components/Faq.astro';
+import { useTranslations } from '../i18n/utils';
+import { SITE } from '../consts';
+
+const lang = 'it' as const;
+const t = useTranslations(lang);
+
+const whatsapp = SITE.whatsapp.replace(/\D/g, '');
+const waLink = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent('Ciao Simonetta! Ti scrivo dal sito My Creative Home.')}` : null;
+
+const faqs = [
+  {
+    q: 'Quanto tempo serve per ricevere uno gnomo?',
+    a: 'Se è disponibile (badge verde "Pronta consegna"), lo spedisco entro 2-3 giorni lavorativi dalla conferma del pagamento. Se è "Su ordinazione" o personalizzato, servono dai 10 ai 14 giorni perché lo realizzo a mano da zero. Per i periodi di Natale, Pasqua o festività particolari ti consiglio di scrivermi con qualche settimana di anticipo.',
+  },
+  {
+    q: 'Posso richiedere uno gnomo personalizzato?',
+    a: 'Sì, è una delle cose che amo di più! Possiamo concordare insieme colore del cappello, materiali, accessori (un fiore, un cuore, un bottone particolare), perfino un piccolo dettaglio cucito a richiesta — per esempio per un battesimo, una laurea, o un regalo a tema. Scrivimi via WhatsApp con la tua idea e ti faccio un preventivo.',
+  },
+  {
+    q: 'Spedite anche all\'estero?',
+    a: 'Spedisco in tutta Italia ed in Europa con corriere tracciato. Per i dettagli su tempi e costi della spedizione ti scrivo personalmente su WhatsApp in base al peso e alla destinazione.',
+  },
+  {
+    q: 'Come funziona il pagamento?',
+    a: 'Tutti i dettagli (modalità di pagamento, tempi, spedizione) li concordiamo direttamente via WhatsApp o email, in base a quello che ti serve.',
+  },
+  {
+    q: 'Gli gnomi sono adatti a bambini piccoli?',
+    a: 'Gli gnomi della collezione "Bambini" sono pensati come decorazione per la cameretta — non come giocattoli da masticare. Contengono piccole parti decorative (bottoni, fiocchi) che potrebbero staccarsi. Consiglio sempre la supervisione adulta per bambini sotto i 3 anni.',
+  },
+  {
+    q: 'Posso vedere gli gnomi dal vivo prima di comprare?',
+    a: 'Vivo in provincia di Vicenza. Se sei della zona possiamo concordare un incontro a casa mia o in un caffè per vedere le creazioni dal vivo. In alternativa, su WhatsApp posso mandarti foto extra o un breve video del pezzo che ti interessa.',
+  },
+];
+---
+
+<Layout title="Contatti — scrivimi" description="Scrivimi per informazioni, ordini personalizzati o collaborazioni. Rispondo entro 24 ore.">
+
+  <!-- HERO HEADER -->
+  <section class="container-page pt-16 pb-12">
+    <SectionLabel number="01" label="Scrivimi" />
+    <div class="grid lg:grid-cols-12 gap-10 reveal">
+      <h1 class="lg:col-span-8 text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight">
+        Parliamone
+        <span class="display-italic text-[color:var(--color-clay)]"> davanti</span>
+        a una tazza di tè.
+      </h1>
+      <div class="lg:col-span-4 lg:pt-4 text-[color:var(--color-ink-soft)] leading-relaxed">
+        <p>Per informazioni su una creazione, una personalizzazione speciale, una bomboniera, o anche solo per scambiare quattro chiacchiere su gnomi e cucito — sono qui.</p>
+        <p class="mt-3 text-sm text-[color:var(--color-clay)]">✦ Rispondo personalmente entro 24 ore</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHANNEL CARDS -->
+  <section class="container-page pb-20">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <a
+        href={waLink ?? '#'}
+        target="_blank"
+        rel="noopener"
+        class="channel-card group relative bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-7 hover:shadow-xl transition-all reveal"
+      >
+        <div class="flex items-start justify-between mb-6">
+          <div class="w-12 h-12 rounded-full bg-[#25D366]/10 text-[#25D366] flex items-center justify-center">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M16.03 5.33c-5.91 0-10.71 4.8-10.72 10.7 0 1.88.5 3.71 1.43 5.32L5.3 26.67l5.43-1.42a10.7 10.7 0 0 0 5.3 1.36c5.92 0 10.72-4.8 10.72-10.7 0-2.86-1.11-5.55-3.14-7.57a10.66 10.66 0 0 0-7.58-3.01zm4.87 13.97c-.27-.13-1.58-.78-1.82-.86-.24-.09-.42-.13-.6.13-.18.27-.69.86-.85 1.04-.16.18-.31.2-.58.07-.27-.13-1.13-.42-2.15-1.33-.79-.71-1.33-1.58-1.49-1.85-.16-.27-.02-.41.12-.55.12-.12.27-.32.4-.48.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.48-.07-.13-.6-1.45-.83-1.98-.21-.52-.43-.45-.6-.46h-.51c-.18 0-.46.07-.7.34-.24.27-.92.9-.92 2.2 0 1.3.94 2.55 1.07 2.73.13.18 1.84 2.81 4.46 3.93.62.27 1.11.43 1.49.55.62.2 1.19.17 1.64.1.5-.07 1.55-.63 1.77-1.25.22-.62.22-1.14.15-1.25z"/></svg>
+          </div>
+          <span class="kicker">veloce</span>
+        </div>
+        <h3 class="text-2xl font-display mb-2">WhatsApp</h3>
+        <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
+          Perfetto per chiedere conferma su un prodotto in evidenza, mandarmi una foto del posto dove andrà la creazione, o organizzare una consegna.
+        </p>
+        <div class="inline-flex items-center gap-2 text-sm text-[color:var(--color-clay)] group-hover:gap-3 transition-all">
+          Scrivimi su WhatsApp
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <a
+        href={`mailto:${SITE.email}`}
+        class="channel-card group relative bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-7 hover:shadow-xl transition-all reveal"
+        data-reveal-delay="80"
+      >
+        <div class="flex items-start justify-between mb-6">
+          <div class="w-12 h-12 rounded-full bg-[color:var(--color-clay)]/15 text-[color:var(--color-clay)] flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+          </div>
+          <span class="kicker">dettagliato</span>
+        </div>
+        <h3 class="text-2xl font-display mb-2">Email</h3>
+        <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
+          Per richieste più strutturate: personalizzazioni, ordini multipli, bomboniere, collaborazioni con negozi o blogger.
+        </p>
+        <div class="inline-flex items-center gap-2 text-sm text-[color:var(--color-clay)] group-hover:gap-3 transition-all break-all">
+          {SITE.email}
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <a
+        href={SITE.instagram}
+        target="_blank"
+        rel="noopener"
+        class="channel-card group relative bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-7 hover:shadow-xl transition-all reveal sm:col-span-2 lg:col-span-1"
+        data-reveal-delay="160"
+      >
+        <div class="flex items-start justify-between mb-6">
+          <div class="w-12 h-12 rounded-full bg-[color:var(--color-sage)]/20 text-[color:var(--color-sage)] flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+            </svg>
+          </div>
+          <span class="kicker">dietro le quinte</span>
+        </div>
+        <h3 class="text-2xl font-display mb-2">Instagram</h3>
+        <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
+          Vedi le nuove creazioni appena uscite dal laboratorio, le storie del processo, le idee in lavorazione.
+        </p>
+        <div class="inline-flex items-center gap-2 text-sm text-[color:var(--color-clay)] group-hover:gap-3 transition-all">
+          @my_creative_home
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <Divider ornament="✿" />
+
+  <!-- FORM SECTION -->
+  <section class="container-page py-20">
+    <SectionLabel number="02" label="Oppure scrivi qui" />
+
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <div class="lg:col-span-4 reveal">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl leading-tight mb-6">
+          Dimmi tutto,
+          <span class="display-italic text-[color:var(--color-clay)]"> con calma.</span>
+        </h2>
+        <p class="text-[color:var(--color-ink-soft)] leading-relaxed mb-8">
+          Più dettagli mi dai, meglio posso aiutarti. Una foto della stanza,
+          un colore preferito, un'idea anche solo abbozzata — tutto utile.
+        </p>
+
+        <div class="bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-5 text-sm">
+          <div class="kicker mb-3 text-[color:var(--color-clay)]">Consigli</div>
+          <ul class="space-y-2 text-[color:var(--color-ink-soft)]">
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Dimmi quale creazione ti interessa (nome o link)</li>
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Indica una data se hai una scadenza</li>
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Allega una foto se è per personalizzazione</li>
+            <li class="flex gap-2"><span class="text-[color:var(--color-clay)]">·</span>Dimmi se preferisci spedizione o ritiro</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 reveal" data-reveal-delay="120">
+        <form
+          action="https://formspree.io/f/REPLACE_ME"
+          method="POST"
+          class="space-y-6 bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] p-6 sm:p-10"
+        >
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="name" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                Nome *
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                placeholder="Maria Rossi"
+                class="form-input w-full"
+              />
+            </div>
+            <div>
+              <label for="email" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                Email *
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="maria@email.it"
+                class="form-input w-full"
+              />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="phone" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                Telefono <span class="opacity-60 normal-case tracking-normal">(opzionale)</span>
+              </label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                placeholder="+39 333 1234567"
+                class="form-input w-full"
+              />
+            </div>
+            <div>
+              <label for="subject" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+                Di cosa vuoi parlare? *
+              </label>
+              <select id="subject" name="subject" required class="form-input w-full">
+                <option value="">Scegli...</option>
+                <option>Informazioni su una creazione</option>
+                <option>Richiesta personalizzata</option>
+                <option>Bomboniere & eventi</option>
+                <option>Collaborazione</option>
+                <option>Altro</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="message" class="block text-xs uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-2">
+              Messaggio *
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows="6"
+              required
+              placeholder="Ciao Simonetta, sto cercando uno gnomo per..."
+              class="form-input w-full resize-none"
+            ></textarea>
+          </div>
+
+          <label class="flex items-start gap-3 text-xs text-[color:var(--color-ink-soft)]">
+            <input type="checkbox" required class="mt-0.5 accent-[color:var(--color-clay)]" />
+            <span>Accetto che i miei dati vengano usati solo per rispondere a questo messaggio. Non condivido nulla con terzi.</span>
+          </label>
+
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" />
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <Button variant="primary">Invia messaggio →</Button>
+            <span class="text-xs text-[color:var(--color-ink-soft)]">o scrivi direttamente su <a href={waLink ?? '#'} target="_blank" rel="noopener" class="underline hover:text-[color:var(--color-clay)]">WhatsApp</a></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <Divider ornament="✦" />
+
+  <!-- FAQ SECTION -->
+  <section class="container-page py-20">
+    <SectionLabel number="03" label="Domande frequenti" />
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 mb-12 reveal">
+      <h2 class="lg:col-span-8 text-3xl sm:text-4xl lg:text-5xl leading-tight">
+        Le risposte alle
+        <span class="display-italic text-[color:var(--color-clay)]"> domande</span>
+        che mi fanno più spesso.
+      </h2>
+    </div>
+
+    <div class="reveal">
+      <Faq items={faqs} />
+    </div>
+
+    <div class="mt-12 p-6 sm:p-8 rounded-[var(--radius-card)] bg-[color:var(--color-cream-dark)] text-center reveal">
+      <p class="text-[color:var(--color-ink-soft)] mb-4">
+        Non hai trovato quello che cercavi?
+      </p>
+      <Button href={waLink ?? `mailto:${SITE.email}`} target="_blank" rel="noopener" variant="primary">
+        Scrivimi direttamente →
+      </Button>
+    </div>
+  </section>
+
+</Layout>
+
+<style>
+  .form-input {
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+    background: var(--color-cream);
+    padding: 0.85rem 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+  }
+  .form-input::placeholder {
+    color: color-mix(in oklab, var(--color-ink-soft) 60%, transparent);
+  }
+  .form-input:focus {
+    border-color: var(--color-clay);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-clay) 15%, transparent);
+  }
+  select.form-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b4e44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 12px;
+    padding-right: 2.5rem;
+  }
+</style>

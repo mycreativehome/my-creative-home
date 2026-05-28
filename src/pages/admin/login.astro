@@ -1,0 +1,300 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createServerSupabase, supabaseEnabled } from '../../lib/supabase';
+
+type Status = 'idle' | 'sent' | 'error' | 'loggedin';
+let status: Status = 'idle';
+let mode: 'magic' | 'password' = 'magic';
+let errorMsg = '';
+let sentToEmail = '';
+
+const nextParam = Astro.url.searchParams.get('next') ?? '/admin';
+const modeParam = Astro.url.searchParams.get('mode');
+if (modeParam === 'password') mode = 'password';
+
+if (Astro.request.method === 'POST') {
+  if (!supabaseEnabled) {
+    status = 'error';
+    errorMsg = 'Supabase non configurato. Contatta lo sviluppatore.';
+  } else {
+    try {
+      const formData = await Astro.request.formData();
+      const submittedMode = String(formData.get('mode') ?? 'magic');
+      mode = submittedMode === 'password' ? 'password' : 'magic';
+      const email = String(formData.get('email') ?? '').trim().toLowerCase();
+      const password = String(formData.get('password') ?? '');
+
+      if (!email || !email.includes('@')) {
+        status = 'error';
+        errorMsg = 'Inserisci un indirizzo email valido.';
+      } else {
+        const supabase = createServerSupabase({ cookies: Astro.cookies, request: Astro.request });
+
+        if (mode === 'password') {
+          if (!password) {
+            status = 'error';
+            errorMsg = 'Inserisci la password.';
+          } else {
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error || !data?.user) {
+              status = 'error';
+              errorMsg = error?.message === 'Invalid login credentials'
+                ? 'Email o password non corretti.'
+                : (error?.message ?? 'Impossibile accedere.');
+            } else {
+              const { data: adminRow } = await supabase
+                .from('admin_users')
+                .select('email')
+                .eq('email', data.user.email)
+                .maybeSingle();
+              if (!adminRow) {
+                await supabase.auth.signOut();
+                status = 'error';
+                errorMsg = 'Questa email non è autorizzata ad accedere.';
+              } else {
+                return Astro.redirect(nextParam, 302);
+              }
+            }
+          }
+        } else {
+          const redirectTo = `${Astro.url.origin}/admin/callback?next=${encodeURIComponent(nextParam)}`;
+          const { error } = await supabase.auth.signInWithOtp({
+            email,
+            options: {
+              emailRedirectTo: redirectTo,
+              shouldCreateUser: true,
+            },
+          });
+          if (error) {
+            status = 'error';
+            errorMsg = error.message.includes('rate limit')
+              ? 'Troppi tentativi recenti. Aspetta qualche minuto, oppure prova con la password.'
+              : error.message;
+          } else {
+            status = 'sent';
+            sentToEmail = email;
+          }
+        }
+      }
+    } catch (err) {
+      status = 'error';
+      errorMsg = err instanceof Error ? err.message : 'Errore sconosciuto.';
+    }
+  }
+}
+---
+
+<AdminLayout title="Accesso" bare={true}>
+  <div class="login-wrap">
+    <div class="login-card">
+      <img src="/branding/logo_scuro.png" alt="My Creative Home" width="56" height="56" class="login-logo" />
+      <h1 class="login-title">Ciao Simonetta 🌸</h1>
+      <p class="login-sub">
+        {mode === 'magic'
+          ? "Inserisci la tua email per accedere. Ti invieremo un link sicuro, non serve nessuna password."
+          : "Accedi con email e password."}
+      </p>
+
+      {status === 'sent' && (
+        <div class="login-success">
+          <strong>Email inviata!</strong>
+          <p>
+            Controlla la casella di <code>{sentToEmail}</code>.<br/>
+            Apri il link che trovi nella mail per entrare.
+          </p>
+          <p class="login-success-hint">Non vedi nulla? Guarda anche nello spam.</p>
+        </div>
+      )}
+
+      {status !== 'sent' && (
+        <form method="post" class="login-form">
+          <input type="hidden" name="mode" value={mode} />
+
+          {status === 'error' && (
+            <div class="login-error">{errorMsg}</div>
+          )}
+
+          <label for="email" class="login-label">La tua email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            autocomplete="email"
+            autofocus
+            placeholder="hello.mycreativehome@gmail.com"
+            class="login-input"
+          />
+
+          {mode === 'password' && (
+            <>
+              <label for="password" class="login-label">Password</label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                class="login-input"
+              />
+            </>
+          )}
+
+          <button type="submit" class="login-btn">
+            {mode === 'magic' ? 'Invia link di accesso' : 'Accedi'}
+          </button>
+
+          <div class="login-switch">
+            {mode === 'magic' ? (
+              <a href="/admin/login?mode=password">Accedi con password →</a>
+            ) : (
+              <a href="/admin/login">← Torna al link via email</a>
+            )}
+          </div>
+        </form>
+      )}
+
+      <p class="login-foot">Area riservata — solo per Simonetta.</p>
+    </div>
+  </div>
+
+  <style>
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      background:
+        radial-gradient(ellipse 50rem 30rem at 20% 0%, color-mix(in oklab, var(--admin-clay) 18%, transparent), transparent 65%),
+        radial-gradient(ellipse 40rem 30rem at 80% 100%, color-mix(in oklab, var(--admin-sage) 12%, transparent), transparent 65%),
+        var(--admin-bg);
+    }
+    .login-card {
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border);
+      border-radius: 18px;
+      box-shadow: var(--admin-shadow-lg);
+      padding: 2.5rem 2rem;
+      max-width: 24rem;
+      width: 100%;
+      text-align: center;
+    }
+    .login-logo {
+      height: 56px;
+      width: auto;
+      margin: 0 auto 1.25rem;
+      display: block;
+    }
+    .login-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 1.6rem;
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.01em;
+    }
+    .login-sub {
+      color: var(--admin-ink-soft);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0 0 1.75rem;
+    }
+    .login-form { text-align: left; }
+    .login-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--admin-ink-soft);
+      margin: 0 0 0.4rem;
+    }
+    .login-input {
+      width: 100%;
+      background: var(--admin-surface-muted);
+      border: 1px solid var(--admin-border-strong);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--admin-ink);
+      margin-bottom: 1rem;
+      transition: border-color 0.15s, background-color 0.15s;
+      box-sizing: border-box;
+    }
+    .login-input:focus {
+      outline: none;
+      border-color: var(--admin-clay);
+      background: var(--admin-surface);
+    }
+    .login-btn {
+      width: 100%;
+      background: var(--admin-clay);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 0.8rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .login-btn:hover { background: var(--admin-clay-dark); }
+    .login-switch {
+      text-align: center;
+      margin-top: 0.85rem;
+    }
+    .login-switch a {
+      font-size: 0.8rem;
+      color: var(--admin-ink-soft);
+      text-decoration: none;
+    }
+    .login-switch a:hover { color: var(--admin-clay); }
+    .login-error {
+      background: color-mix(in oklab, var(--admin-danger) 10%, transparent);
+      color: var(--admin-danger);
+      border: 1px solid color-mix(in oklab, var(--admin-danger) 25%, transparent);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+    .login-success {
+      background: color-mix(in oklab, var(--admin-success) 8%, transparent);
+      color: var(--admin-ink);
+      border: 1px solid color-mix(in oklab, var(--admin-success) 25%, transparent);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      text-align: left;
+    }
+    .login-success strong {
+      display: block;
+      color: var(--admin-success);
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+    .login-success p { margin: 0.4rem 0 0; }
+    .login-success code {
+      background: var(--admin-surface);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+    .login-success-hint {
+      font-size: 0.8rem;
+      color: var(--admin-ink-soft);
+    }
+    .login-foot {
+      font-size: 0.75rem;
+      color: var(--admin-ink-soft);
+      margin: 1.75rem 0 0;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</AdminLayout>

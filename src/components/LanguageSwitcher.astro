@@ -1,0 +1,20 @@
+---
+import { getLangFromUrl, useTranslations, alternateLocaleUrl } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const href = alternateLocaleUrl(Astro.url.pathname, lang);
+const target = lang === 'it' ? 'en' : 'it';
+---
+
+<a
+  href={href}
+  data-lang-switch={target}
+  class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider opacity-80 hover:opacity-100 border border-current/30 hover:border-current/60 rounded-full px-3 py-1.5 transition-[opacity,border-color]"
+>
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </svg>
+  {t('lang.switch')}
+</a>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  number: string;
+  label: string;
+  align?: 'left' | 'center';
+}
+
+const { number, label, align = 'left' } = Astro.props;
+---
+
+<div class:list={['flex items-center gap-4 mb-8', align === 'center' && 'justify-center']}>
+  <span class="section-number">— {number} —</span>
+  <span class="kicker">{label}</span>
+  <span class="flex-1 h-px bg-[color-mix(in_oklab,var(--color-ink)_15%,transparent)] max-w-[140px]"></span>
+</div>

@@ -1,0 +1,50 @@
+---
+import { getLangFromUrl } from '../i18n/utils';
+import SectionLabel from './SectionLabel.astro';
+
+const lang = getLangFromUrl(Astro.url);
+
+const intro = lang === 'it'
+  ? { label: 'A modo mio', headline: 'Quattro cose', headlineItalic: 'in cui credo', headlineEnd: 'davvero.' }
+  : { label: 'My way', headline: 'Four things', headlineItalic: 'I truly', headlineEnd: 'believe in.' };
+
+const items = lang === 'it'
+  ? [
+      { num: '01', title: 'Tutto fatto a mano', text: "Niente macchinari, niente fornitori. Ogni gnomo lo cucio io, sul mio tavolo, ore di lavoro a pezzo. È lento — è il senso." },
+      { num: '02', title: 'Materiali veri', text: 'Lana, lino, cotone, ceramica, legno. Scelgo cose che durano, che invecchiano bene, che si possono sentire al tatto.' },
+      { num: '03', title: 'Su misura, volentieri', text: "Hai un colore preciso in mente, una persona da regalare, una stanza da vestire? Parlami, ci ragioniamo insieme. Adoro." },
+      { num: '04', title: 'Imballo con cura', text: "Carta riciclata, biglietto scritto a mano, niente plastica inutile. Spedisco in Italia e in tutta Europa con corriere tracciato." },
+    ]
+  : [
+      { num: '01', title: 'All by hand', text: "No machines, no suppliers. I sew every gnome myself, on my table, hours per piece. It's slow — that's the point." },
+      { num: '02', title: 'Real materials', text: 'Wool, linen, cotton, ceramic, wood. I pick things that last, that age well, that feel honest to the touch.' },
+      { num: '03', title: 'Happily custom', text: "Got a colour in mind, a person to gift, a room to dress? Tell me — we'll figure it out together. I love it." },
+      { num: '04', title: 'Packed with care', text: "Recycled paper, hand-written note, no needless plastic. I ship across Italy and Europe with tracked courier." },
+    ];
+---
+
+<section class="container-page py-24">
+  <SectionLabel number="01" label={intro.label} />
+
+  <div class="grid lg:grid-cols-12 gap-12 mb-16 reveal">
+    <h2 class="lg:col-span-7 text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight">
+      {intro.headline}
+      <span class="display-italic text-[color:var(--color-clay)]"> {intro.headlineItalic} </span>
+      {intro.headlineEnd}
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-14">
+    {items.map((item, i) => (
+      <div class="reveal flex gap-6" data-reveal-delay={i * 80}>
+        <div class="shrink-0 w-12 pt-1">
+          <div class="section-number">— {item.num}</div>
+        </div>
+        <div class="flex-1 border-l border-[color-mix(in_oklab,var(--color-ink)_10%,transparent)] pl-6">
+          <h3 class="text-2xl font-display mb-2">{item.title}</h3>
+          <p class="text-[color:var(--color-ink-soft)] leading-relaxed">{item.text}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

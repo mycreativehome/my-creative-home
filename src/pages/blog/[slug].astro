@@ -1,0 +1,126 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import { useTranslations } from '../../i18n/utils';
+import { getPostBySlug, postTitle, postExcerpt, postBody, estimateReadTimeFromTiptap } from '../../lib/posts';
+import { tiptapToHTML } from '../../lib/tiptap-render';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+
+const { slug } = Astro.params;
+const post = await getPostBySlug(slug!);
+
+if (!post) {
+  return Astro.redirect('/blog/');
+}
+
+const lang = 'it' as const;
+const t = useTranslations(lang);
+const title = postTitle(post, lang);
+const excerpt = postExcerpt(post, lang);
+const body = postBody(post, lang);
+const html = tiptapToHTML(body);
+const readTime = estimateReadTimeFromTiptap(body);
+
+const dateStr = post.published_at
+  ? new Date(post.published_at).toLocaleDateString('it-IT', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  : '';
+---
+
+<Layout title={title} description={excerpt} ogImage={post.cover_image ?? undefined}>
+  <ReadingProgress />
+  <article class="container-page py-16 post-article">
+    <header class="max-w-3xl mx-auto text-center mb-12">
+      <div class="flex items-center justify-center gap-3 text-xs uppercase tracking-wider text-[color:var(--color-ink-soft)] mb-4">
+        {dateStr && <time datetime={post.published_at ?? ''}>{dateStr}</time>}
+        {dateStr && <span aria-hidden="true">·</span>}
+        <span>{readTime} {t('blog.readTime')}</span>
+      </div>
+      <h1 class="text-4xl sm:text-5xl leading-tight mb-6">{title}</h1>
+      {excerpt && <p class="text-lg text-[color:var(--color-ink-soft)]">{excerpt}</p>}
+    </header>
+
+    {post.cover_image && (
+      <div class="max-w-5xl mx-auto mb-14">
+        <img src={post.cover_image} alt={title} class="w-full rounded-[var(--radius-card)]" />
+      </div>
+    )}
+
+    <div class="max-w-2xl mx-auto post-prose" set:html={html}></div>
+  </article>
+
+  <style is:global>
+    .post-prose {
+      font-size: 1.125rem;
+      line-height: 1.75;
+      color: var(--color-ink-soft);
+    }
+    .post-prose p { margin: 0 0 1.25rem; }
+    .post-prose h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 1.85rem;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin: 2.25rem 0 1rem;
+      color: var(--color-ink);
+    }
+    .post-prose h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 1.4rem;
+      margin: 1.75rem 0 0.85rem;
+      color: var(--color-ink);
+    }
+    .post-prose a {
+      color: var(--color-clay);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .post-prose a:hover { color: var(--color-clay-dark); }
+    .post-prose strong { color: var(--color-ink); font-weight: 600; }
+    .post-prose em { font-style: italic; }
+    .post-prose ul, .post-prose ol {
+      margin: 0 0 1.25rem;
+      padding-left: 1.5rem;
+    }
+    .post-prose li { margin-bottom: 0.4rem; }
+    .post-prose blockquote {
+      border-left: 3px solid var(--color-clay);
+      padding-left: 1.25rem;
+      margin: 1.5rem 0;
+      font-style: italic;
+      color: var(--color-ink);
+    }
+    .post-prose img {
+      margin: 1.75rem 0;
+      border-radius: var(--radius-card);
+      max-width: 100%;
+      height: auto;
+    }
+    .post-prose code {
+      background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.9em;
+    }
+    .post-prose pre {
+      background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1.5rem 0;
+    }
+    .post-prose pre code {
+      background: transparent;
+      padding: 0;
+    }
+  </style>
+</Layout>

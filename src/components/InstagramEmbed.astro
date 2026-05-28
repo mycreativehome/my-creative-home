@@ -1,0 +1,19 @@
+---
+interface Props {
+  url: string;
+}
+
+const { url } = Astro.props;
+const clean = url.split('?')[0].replace(/\/+$/, '') + '/';
+---
+
+<blockquote
+  class="instagram-media w-full !min-w-0 !max-w-full !my-0 mx-auto bg-[color:var(--color-cream-dark)] rounded-[var(--radius-card)] overflow-hidden"
+  data-instgrm-permalink={clean}
+  data-instgrm-version="14"
+  style="border:0;border-radius:var(--radius-card);"
+>
+  <a href={clean} target="_blank" rel="noopener" class="block p-8 text-sm text-[color:var(--color-ink-soft)]">
+    Apri il post su Instagram →
+  </a>
+</blockquote>

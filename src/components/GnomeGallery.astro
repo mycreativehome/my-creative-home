@@ -1,0 +1,60 @@
+---
+import { getLangFromUrl, useTranslations, localizedPath } from '../i18n/utils';
+import SectionLabel from './SectionLabel.astro';
+import { GNOME_GALLERY } from '../lib/placeholders';
+
+const lang = getLangFromUrl(Astro.url);
+
+const content = lang === 'it'
+  ? {
+      label: 'Le creature',
+      headline: 'Ognuno ha',
+      headlineItalic: 'una storia,',
+      headlineEnd: 'un nome, un colore.',
+      cta: 'Vedi tutte le creazioni',
+    }
+  : {
+      label: 'The creatures',
+      headline: 'Each one has',
+      headlineItalic: 'a story,',
+      headlineEnd: 'a name, a colour.',
+      cta: 'See all creations',
+    };
+
+const tiles = GNOME_GALLERY.slice(0, 6);
+---
+
+<section class="container-page py-24">
+  <SectionLabel number="02" label={content.label} />
+
+  <div class="grid lg:grid-cols-12 gap-12 mb-14 reveal">
+    <h2 class="lg:col-span-8 text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight">
+      {content.headline}
+      <span class="display-italic text-[color:var(--color-clay)]"> {content.headlineItalic} </span>
+      {content.headlineEnd}
+    </h2>
+    <div class="lg:col-span-4 lg:pt-6 flex lg:justify-end">
+      <a href={localizedPath('shop', lang)} class="inline-flex items-center gap-2 text-sm group">
+        <span class="underline-wave">{content.cta}</span>
+        <span class="hand-arrow-sm transition-transform group-hover:translate-x-1" aria-hidden="true"></span>
+      </a>
+    </div>
+  </div>
+
+  <div class="h-snap sm:!grid sm:!m-0 sm:!p-0 sm:grid-cols-3 sm:gap-5 sm:overflow-visible">
+    {tiles.map((src, i) => (
+      <a
+        href={localizedPath('shop', lang)}
+        class="group block w-[72%] sm:w-auto aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-[color:var(--color-cream-dark)] shadow-[0_15px_40px_-25px_rgba(43,35,29,0.3)] reveal"
+        data-reveal-delay={i * 40}
+      >
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04] brand-img"
+        />
+      </a>
+    ))}
+  </div>
+</section>

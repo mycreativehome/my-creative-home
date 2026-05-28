@@ -1,0 +1,65 @@
+---
+import { getLangFromUrl, localizedPath } from '../i18n/utils';
+import Button from './Button.astro';
+import SectionLabel from './SectionLabel.astro';
+
+const lang = getLangFromUrl(Astro.url);
+
+const content = lang === 'it'
+  ? {
+      label: 'Come funziona',
+      headline: 'Tre passi,',
+      headlineItalic: 'senza fretta',
+      headlineEnd: 'e senza pensieri.',
+      steps: [
+        { n: '01', title: 'Lo guardi', text: "Sfoglia gli gnomi nel negozio. Quello che ti chiama, segnatelo. Se non c'è esattamente quello che cerchi, scrivimi — molte volte lo facciamo insieme." },
+        { n: '02', title: 'Ci scriviamo', text: 'Su WhatsApp è la cosa più semplice: parliamo di colori, dimensioni, tempi. Per personalizzazioni serie ti mando foto di prove, scampoli, idee.' },
+        { n: '03', title: 'Arriva a casa', text: 'Bonifico o PayPal, lo impacchetto con cura e ci metto un biglietto scritto a mano. Corriere tracciato — di solito 2-3 giorni in Italia.' },
+      ],
+      cta: 'Scrivimi',
+      note: 'risposta in giornata, di solito',
+    }
+  : {
+      label: 'How it works',
+      headline: 'Three steps,',
+      headlineItalic: 'no rush',
+      headlineEnd: 'and no worries.',
+      steps: [
+        { n: '01', title: 'You browse', text: "Have a look at the gnomes. If one calls you, save its name. If you don't see exactly what you want, message me — we often make it together." },
+        { n: '02', title: 'We talk', text: 'WhatsApp is the easiest way: we go over colours, sizes, timing. For real customisations I send photos of trials, fabric scraps, ideas.' },
+        { n: '03', title: 'It comes home', text: 'Bank transfer or PayPal, I wrap it carefully and slip in a hand-written note. Tracked courier — usually 2-3 days in Italy.' },
+      ],
+      cta: 'Write me',
+      note: 'usually I reply the same day',
+    };
+---
+
+<section class="container-page py-24">
+  <SectionLabel number="04" label={content.label} />
+
+  <div class="grid lg:grid-cols-12 gap-12 mb-16 reveal">
+    <h2 class="lg:col-span-8 text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight">
+      {content.headline}
+      <span class="display-italic text-[color:var(--color-clay)]"> {content.headlineItalic} </span>
+      {content.headlineEnd}
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16">
+    {content.steps.map((step, i) => (
+      <div class="reveal relative" data-reveal-delay={i * 100}>
+        <div class="text-6xl lg:text-7xl font-display italic text-[color:var(--color-clay)]/35 mb-2 leading-none">{step.n}</div>
+        <h3 class="text-2xl font-display mb-2">{step.title}</h3>
+        <p class="text-[color:var(--color-ink-soft)] leading-relaxed">{step.text}</p>
+        {i < content.steps.length - 1 && (
+          <div class="hand-arrow absolute top-8 -right-8 hidden md:block opacity-50"></div>
+        )}
+      </div>
+    ))}
+  </div>
+
+  <div class="flex flex-wrap items-baseline gap-6 mt-16 reveal">
+    <Button href={localizedPath('contact', lang)} variant="primary">{content.cta} →</Button>
+    <span class="handnote" style="transform: rotate(-2deg);">↳ {content.note}</span>
+  </div>
+</section>

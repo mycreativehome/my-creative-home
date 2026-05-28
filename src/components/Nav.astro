@@ -1,0 +1,208 @@
+---
+import { getLangFromUrl, useTranslations, localizedPath } from '../i18n/utils';
+import { SITE } from '../consts';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const path = Astro.url.pathname;
+const homePath = localizedPath('home', lang);
+const isHome = path === homePath || path === homePath.replace(/\/$/, '');
+
+const navItems = [
+  { key: 'home', label: t('nav.home') },
+  { key: 'shop', label: t('nav.shop') },
+  { key: 'blog', label: t('nav.blog') },
+  { key: 'about', label: t('nav.about') },
+  { key: 'contact', label: t('nav.contact') },
+] as const;
+---
+
+<header
+  id="site-header"
+  data-scrolled="false"
+  class="site-header sticky top-0 z-40 backdrop-blur-md border-b border-[color-mix(in_oklab,var(--color-cream)_15%,transparent)] transition-[border-color,padding,box-shadow,background-color] duration-300"
+>
+  <div class="container-page flex items-center justify-between h-12 sm:h-20 nav-row">
+    <div class="flex items-center gap-2 min-w-0">
+      {!isHome && (
+        <button
+          type="button"
+          data-mobile-back
+          class="md:hidden w-9 h-9 -ml-2 flex items-center justify-center text-[color:var(--color-cream)] active:scale-90 transition-transform"
+          aria-label={lang === 'it' ? 'Indietro' : 'Back'}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+      )}
+      <a href={homePath} class="flex items-center gap-3 nav-logo" aria-label={SITE.name}>
+        <img
+          src="/branding/logo_bianco.png"
+          alt={SITE.name}
+          width="44"
+          height="44"
+          class="h-7 sm:h-11 w-auto transition-all duration-300"
+          loading="eager"
+        />
+        <span class="sr-only">{SITE.name}</span>
+      </a>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-7 text-sm text-[color:var(--color-cream)]">
+      {navItems.map((item) => (
+        <a
+          href={localizedPath(item.key, lang)}
+          class="text-[color:var(--color-cream)]/85 hover:text-[color:var(--color-cream)] transition-colors relative nav-link"
+        >
+          {item.label}
+        </a>
+      ))}
+      <LanguageSwitcher />
+      <button
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        aria-label={lang === 'it' ? 'Cambia tema' : 'Toggle theme'}
+        title={lang === 'it' ? 'Cambia tema' : 'Toggle theme'}
+      >
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </nav>
+
+    <div class="md:hidden flex items-center gap-1 text-[color:var(--color-cream)]">
+      <a
+        href={path === homePath ? (lang === 'it' ? '/en/' : '/') : Astro.url.pathname}
+        class="text-[10px] uppercase tracking-[0.25em] opacity-80 hover:opacity-100 px-2 py-1"
+      >
+        {lang === 'it' ? 'EN' : 'IT'}
+      </a>
+      <button
+        type="button"
+        class="theme-toggle theme-toggle-sm"
+        data-theme-toggle
+        aria-label={lang === 'it' ? 'Cambia tema' : 'Toggle theme'}
+      >
+        <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+        <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: color-mix(in oklab, var(--color-clay) 92%, var(--color-ink) 8%);
+    transform: translateY(0);
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s,
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .site-header[data-hidden="true"] {
+    transform: translateY(-100%);
+  }
+  .site-header[data-scrolled="true"] {
+    background: color-mix(in oklab, var(--color-clay-dark) 88%, var(--color-ink) 12%);
+    border-bottom-color: color-mix(in oklab, var(--color-ink) 25%, transparent);
+    box-shadow: 0 8px 30px -20px rgba(43, 35, 29, 0.25);
+  }
+  .site-header[data-scrolled="true"] .nav-row {
+    height: 2.75rem;
+  }
+  .site-header[data-scrolled="true"] .nav-logo img {
+    height: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .site-header[data-scrolled="true"] .nav-row {
+      height: 4rem;
+    }
+    .site-header[data-scrolled="true"] .nav-logo img {
+      height: 2.25rem;
+    }
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: -6px;
+    height: 1px;
+    background: var(--color-cream);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover::after { transform: scaleX(1); }
+  .theme-toggle-sm {
+    width: 32px;
+    height: 32px;
+  }
+</style>
+
+<script>
+  function initNav() {
+    const header = document.getElementById('site-header');
+    if (!header) return;
+
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+    const HIDE_THRESHOLD = 80;
+    const TOP_THRESHOLD = 24;
+
+    const updateHeader = () => {
+      const y = window.scrollY;
+      header.dataset.scrolled = y > TOP_THRESHOLD ? 'true' : 'false';
+
+      const delta = y - lastScrollY;
+      if (y < TOP_THRESHOLD) {
+        header.dataset.hidden = 'false';
+      } else if (delta > 4 && y > HIDE_THRESHOLD) {
+        header.dataset.hidden = 'true';
+      } else if (delta < -4) {
+        header.dataset.hidden = 'false';
+      }
+      lastScrollY = y;
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeader);
+        ticking = true;
+      }
+    };
+    updateHeader();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    document.querySelectorAll('[data-mobile-back]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = '/';
+        }
+      });
+    });
+
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNav);
+  } else {
+    initNav();
+  }
+  document.addEventListener('astro:page-load', initNav);
+</script>

@@ -1,0 +1,556 @@
+---
+interface Props {
+  mode: 'new' | 'edit';
+  product?: {
+    id?: string;
+    slug?: string;
+    name_it?: string | null;
+    name_en?: string | null;
+    tagline_it?: string | null;
+    tagline_en?: string | null;
+    description_it?: string | null;
+    description_en?: string | null;
+    category_it?: string | null;
+    category_en?: string | null;
+    materials_it?: string | null;
+    materials_en?: string | null;
+    dimensions?: string | null;
+    available?: boolean | null;
+    featured?: boolean | null;
+    images?: string[] | null;
+    sort_order?: number | null;
+  };
+}
+
+const { mode, product = {} } = Astro.props;
+const isEdit = mode === 'edit';
+const images = product.images ?? [];
+---
+
+<form method="post" enctype="multipart/form-data" class="product-form">
+  <div class="form-grid">
+    <div class="form-col-main">
+      <div class="form-card">
+        <h2 class="form-section-title">Informazioni principali</h2>
+
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label class="admin-label" for="name_it">Nome (Italiano)*</label>
+            <input type="text" name="name_it" id="name_it" required value={product.name_it ?? ''} class="admin-input" />
+          </div>
+          <div class="form-field">
+            <label class="admin-label" for="name_en">Nome (English)</label>
+            <input type="text" name="name_en" id="name_en" value={product.name_en ?? ''} class="admin-input" placeholder="(facoltativo)" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="admin-label" for="slug">URL slug*</label>
+          <input
+            type="text"
+            name="slug"
+            id="slug"
+            required
+            value={product.slug ?? ''}
+            readonly={isEdit}
+            pattern="[a-z0-9-]+"
+            class="admin-input"
+            placeholder="es. nome-prodotto"
+          />
+          <p class="admin-help">L'URL della pagina sarà /prodotti/<strong>{product.slug ?? 'nome-prodotto'}</strong>. Usa solo lettere minuscole, numeri e trattini.</p>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label class="admin-label" for="tagline_it">Frase breve (IT)</label>
+            <input type="text" name="tagline_it" id="tagline_it" value={product.tagline_it ?? ''} class="admin-input" placeholder="Una frase poetica che lo descrive" />
+          </div>
+          <div class="form-field">
+            <label class="admin-label" for="tagline_en">Frase breve (EN)</label>
+            <input type="text" name="tagline_en" id="tagline_en" value={product.tagline_en ?? ''} class="admin-input" />
+          </div>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label class="admin-label" for="description_it">Descrizione completa (IT)</label>
+            <textarea name="description_it" id="description_it" rows="6" class="admin-textarea">{product.description_it ?? ''}</textarea>
+          </div>
+          <div class="form-field">
+            <label class="admin-label" for="description_en">Descrizione completa (EN)</label>
+            <textarea name="description_en" id="description_en" rows="6" class="admin-textarea">{product.description_en ?? ''}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2 class="form-section-title">Foto</h2>
+
+        <div class="image-grid" id="image-gallery">
+          {images.map((url) => (
+            <div class="image-tile" data-token={`kept:${url}`}>
+              <img src={url} alt="" draggable="false" />
+              <button type="button" class="image-remove" data-remove-tile aria-label="Rimuovi">×</button>
+              <span class="image-drag-handle" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+              </span>
+              <span class="image-cover-badge">Copertina</span>
+            </div>
+          ))}
+        </div>
+
+        <div class="form-field">
+          <label for="new_images_picker" class="admin-btn admin-btn-secondary file-picker-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.4rem;"><path d="M12 5v14M5 12h14"/></svg>
+            Aggiungi foto
+          </label>
+          <input type="file" id="new_images_picker" multiple accept="image/jpeg,image/png,image/webp" class="visually-hidden" />
+          <input type="file" name="new_images" id="new_images" multiple accept="image/jpeg,image/png,image/webp" class="visually-hidden" />
+          <p class="admin-help">Trascina le foto per riordinarle: la prima della lista è la copertina. Max 10MB per foto (JPG, PNG, WebP).</p>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2 class="form-section-title">Dettagli</h2>
+
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label class="admin-label" for="category_it">Categoria (IT)</label>
+            <input type="text" name="category_it" id="category_it" value={product.category_it ?? ''} class="admin-input" placeholder="es. Gnomi da collezione" />
+          </div>
+          <div class="form-field">
+            <label class="admin-label" for="category_en">Categoria (EN)</label>
+            <input type="text" name="category_en" id="category_en" value={product.category_en ?? ''} class="admin-input" />
+          </div>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label class="admin-label" for="materials_it">Materiali (IT)</label>
+            <input type="text" name="materials_it" id="materials_it" value={product.materials_it ?? ''} class="admin-input" placeholder="es. Lino, lana, cotone" />
+          </div>
+          <div class="form-field">
+            <label class="admin-label" for="materials_en">Materiali (EN)</label>
+            <input type="text" name="materials_en" id="materials_en" value={product.materials_en ?? ''} class="admin-input" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="admin-label" for="dimensions">Dimensioni</label>
+          <input type="text" name="dimensions" id="dimensions" value={product.dimensions ?? ''} class="admin-input" placeholder="es. ~22 cm" />
+        </div>
+      </div>
+    </div>
+
+    <aside class="form-col-side">
+      <div class="form-card">
+        <h2 class="form-section-title">Visibilità</h2>
+
+        <div class="form-field">
+          <label class="admin-label" for="sort_order">Ordine di visualizzazione</label>
+          <input type="number" name="sort_order" id="sort_order" value={product.sort_order ?? 999} class="admin-input" />
+          <p class="admin-help">Più piccolo = appare prima.</p>
+        </div>
+
+        <div class="form-toggles">
+          <label class="form-toggle">
+            <input type="checkbox" name="available" value="true" checked={product.available !== false} />
+            <div>
+              <div class="toggle-label">Disponibile</div>
+              <div class="toggle-hint">Se disattivato mostra "Esaurito"</div>
+            </div>
+          </label>
+
+          <label class="form-toggle">
+            <input type="checkbox" name="featured" value="true" checked={Boolean(product.featured)} />
+            <div>
+              <div class="toggle-label">In evidenza</div>
+              <div class="toggle-hint">Appare nella home e con badge "In evidenza"</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" name="action" value="save" class="admin-btn admin-btn-primary" style="width: 100%;">
+          {isEdit ? 'Salva modifiche' : 'Crea prodotto'}
+        </button>
+        <a href="/admin/prodotti" class="admin-btn admin-btn-secondary" style="width: 100%; text-align: center;">Annulla</a>
+        {isEdit && (
+          <button type="submit" name="action" value="delete" class="admin-btn admin-btn-danger" style="width: 100%;" data-confirm-delete>
+            Elimina prodotto
+          </button>
+        )}
+      </div>
+    </aside>
+  </div>
+</form>
+
+<script>
+  import Sortable from 'sortablejs';
+
+  const picker = document.querySelector<HTMLInputElement>('#new_images_picker');
+  const realInput = document.querySelector<HTMLInputElement>('#new_images');
+  const gallery = document.querySelector<HTMLElement>('#image-gallery');
+  const form = gallery?.closest('form') as HTMLFormElement | null;
+
+  // pendingFiles indexed by a stable token id so reordering doesn't shift indexes
+  const pendingFiles = new Map<string, File>();
+  let pendingCounter = 0;
+
+  function refreshRealInput() {
+    if (!realInput) return;
+    const dt = new DataTransfer();
+    // Add files in the order they appear in the gallery (so server can use pending:N)
+    if (!gallery) {
+      for (const f of pendingFiles.values()) dt.items.add(f);
+    } else {
+      const tiles = gallery.querySelectorAll<HTMLElement>('.image-tile');
+      tiles.forEach((tile) => {
+        const token = tile.dataset.token ?? '';
+        if (token.startsWith('pending:')) {
+          const id = token.slice('pending:'.length);
+          const file = pendingFiles.get(id);
+          if (file) dt.items.add(file);
+        }
+      });
+    }
+    realInput.files = dt.files;
+  }
+
+  function rebuildPendingTokens() {
+    if (!gallery) return;
+    // After reorder, the order of pending tiles == order in DataTransfer
+    // Renumber pending tokens to match DataTransfer positions
+    const tiles = gallery.querySelectorAll<HTMLElement>('.image-tile');
+    let pendingIdx = 0;
+    tiles.forEach((tile) => {
+      const token = tile.dataset.token ?? '';
+      if (token.startsWith('pending:')) {
+        // Keep the file's stable id, but emit "pending:N" form value where N is position
+        const hidden = tile.querySelector<HTMLInputElement>('input[name="image_order"]');
+        if (hidden) hidden.value = `pending:${pendingIdx}`;
+        pendingIdx++;
+      } else if (token.startsWith('kept:')) {
+        const hidden = tile.querySelector<HTMLInputElement>('input[name="image_order"]');
+        if (hidden) hidden.value = token;
+      }
+    });
+  }
+
+  function ensureOrderInputs() {
+    if (!gallery) return;
+    gallery.querySelectorAll<HTMLElement>('.image-tile').forEach((tile) => {
+      let hidden = tile.querySelector<HTMLInputElement>('input[name="image_order"]');
+      if (!hidden) {
+        hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'image_order';
+        tile.appendChild(hidden);
+      }
+    });
+    rebuildPendingTokens();
+  }
+
+  function makePendingTile(file: File): HTMLElement {
+    const id = String(++pendingCounter);
+    pendingFiles.set(id, file);
+    const url = URL.createObjectURL(file);
+    const tile = document.createElement('div');
+    tile.className = 'image-tile is-pending';
+    tile.dataset.token = `pending:${id}`; // temporary; rebuildPendingTokens will set position
+    tile.innerHTML = `
+      <img src="${url}" alt="" draggable="false" />
+      <button type="button" class="image-remove" data-remove-tile aria-label="Rimuovi">×</button>
+      <span class="image-drag-handle" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+      </span>
+      <span class="image-cover-badge">Copertina</span>
+      <span class="image-new-badge">Nuova</span>
+      <input type="hidden" name="image_order" value="pending:${id}" />
+    `;
+    return tile;
+  }
+
+  picker?.addEventListener('change', () => {
+    if (!gallery) return;
+    const files = picker.files ? Array.from(picker.files) : [];
+    for (const file of files) {
+      if (file.size > 10 * 1024 * 1024) {
+        alert(`"${file.name}" è troppo grande (max 10MB).`);
+        continue;
+      }
+      gallery.appendChild(makePendingTile(file));
+    }
+    picker.value = '';
+    rebuildPendingTokens();
+    refreshRealInput();
+  });
+
+  if (gallery) {
+    ensureOrderInputs();
+    Sortable.create(gallery, {
+      animation: 180,
+      ghostClass: 'image-tile-ghost',
+      dragClass: 'image-tile-drag',
+      filter: '.image-remove,button',
+      preventOnFilter: false,
+      onEnd() {
+        rebuildPendingTokens();
+        refreshRealInput();
+      },
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement | null;
+    if (!t) return;
+
+    if (t.matches('[data-remove-tile]') || t.closest('[data-remove-tile]')) {
+      const tile = t.closest<HTMLElement>('.image-tile');
+      if (tile) {
+        const token = tile.dataset.token ?? '';
+        if (token.startsWith('pending:')) {
+          const id = token.slice('pending:'.length);
+          pendingFiles.delete(id);
+        }
+        tile.remove();
+        rebuildPendingTokens();
+        refreshRealInput();
+      }
+      return;
+    }
+
+    if (t.matches('[data-confirm-delete]')) {
+      if (!confirm('Eliminare definitivamente questo prodotto? Non si può annullare.')) {
+        e.preventDefault();
+      }
+    }
+  });
+
+  // Auto-suggest slug from name (only on new product, slug empty)
+  const slugInput = document.querySelector<HTMLInputElement>('#slug');
+  const nameInput = document.querySelector<HTMLInputElement>('#name_it');
+  if (slugInput && nameInput && !slugInput.readOnly) {
+    nameInput.addEventListener('input', () => {
+      if (slugInput.dataset.touched === 'true') return;
+      slugInput.value = nameInput.value.toLowerCase()
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    });
+    slugInput.addEventListener('input', () => {
+      slugInput.dataset.touched = 'true';
+    });
+  }
+</script>
+
+<style>
+  .product-form {
+    margin-bottom: 6rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  .form-col-main { display: flex; flex-direction: column; gap: 1.25rem; }
+  .form-col-side { display: flex; flex-direction: column; gap: 1.25rem; }
+  .form-card {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .form-section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    margin: 0 0 1.25rem;
+    letter-spacing: -0.01em;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--admin-border);
+  }
+  .form-field {
+    margin-bottom: 1.1rem;
+  }
+  .form-field:last-child { margin-bottom: 0; }
+  .form-row {
+    margin-bottom: 1.1rem;
+  }
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+  .form-row-2 .form-field { margin-bottom: 0; }
+  @media (max-width: 640px) {
+    .form-row-2 { grid-template-columns: 1fr; gap: 1rem; }
+  }
+  .file-input {
+    padding: 0.55rem 0.7rem;
+    cursor: pointer;
+  }
+
+  .image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    min-height: 0;
+  }
+  .image-grid:empty { display: none; }
+  .image-tile {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  .image-tile:hover {
+    border-color: var(--admin-border-strong);
+    box-shadow: var(--admin-shadow-sm);
+  }
+  .image-tile:active { cursor: grabbing; }
+  .image-tile.is-pending {
+    border: 2px dashed color-mix(in oklab, var(--admin-clay) 50%, transparent);
+  }
+  .image-tile.image-tile-ghost {
+    opacity: 0.35;
+    background: var(--admin-surface-muted);
+  }
+  .image-tile.image-tile-drag {
+    box-shadow: var(--admin-shadow-lg);
+    transform: rotate(2deg) scale(1.05);
+  }
+  .image-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+  .image-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    z-index: 2;
+  }
+  .image-drag-handle {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    color: var(--admin-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+  }
+  .image-tile:hover .image-drag-handle { opacity: 1; }
+  .image-cover-badge,
+  .image-new-badge {
+    position: absolute;
+    bottom: 4px;
+    color: white;
+    font-size: 0.62rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .image-cover-badge {
+    left: 4px;
+    background: var(--admin-clay);
+    display: none;
+  }
+  .image-grid > .image-tile:first-child .image-cover-badge {
+    display: inline-block;
+  }
+  .image-new-badge {
+    right: 4px;
+    background: var(--admin-sage);
+    display: none;
+  }
+  .image-tile.is-pending .image-new-badge { display: inline-block; }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .file-picker-btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .form-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-top: 0.5rem;
+  }
+  .form-toggle {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    cursor: pointer;
+    padding: 0.6rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--admin-border);
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .form-toggle:hover {
+    border-color: var(--admin-border-strong);
+  }
+  .form-toggle input {
+    accent-color: var(--admin-clay);
+    margin-top: 2px;
+  }
+  .toggle-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .toggle-hint {
+    font-size: 0.7rem;
+    color: var(--admin-ink-soft);
+  }
+
+  .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+</style>

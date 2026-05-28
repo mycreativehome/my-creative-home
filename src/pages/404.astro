@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+
+const lang = 'it' as const;
+---
+
+<Layout title="Pagina non trovata" description="La pagina che stai cercando non esiste o è stata spostata.">
+  <section class="container-page py-32 text-center">
+    <div class="text-7xl sm:text-9xl font-display text-[color:var(--color-clay)]/30 mb-2">404</div>
+    <h1 class="text-3xl sm:text-4xl mb-4">Ops, non ho trovato questa pagina</h1>
+    <p class="text-lg text-[color:var(--color-ink-soft)] max-w-md mx-auto mb-10">
+      Forse il link è cambiato o la creazione è già partita per la sua nuova casa.
+    </p>
+    <div class="flex flex-wrap gap-3 justify-center">
+      <Button href="/" variant="primary">Torna alla home</Button>
+      <Button href="/prodotti/" variant="ghost">Vedi le creazioni</Button>
+    </div>
+  </section>
+</Layout>

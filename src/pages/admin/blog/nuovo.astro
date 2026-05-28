@@ -1,0 +1,58 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+import { getSession } from '../../../lib/supabase';
+import { handlePostForm } from '../../../lib/post-form';
+
+const ctx = { cookies: Astro.cookies, request: Astro.request };
+const user = await getSession(ctx);
+const userEmail = user?.email ?? '';
+
+let errorMsg = '';
+
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const result = await handlePostForm(ctx, formData);
+  if (result.status === 'saved' && result.redirectTo) {
+    return Astro.redirect(result.redirectTo, 302);
+  }
+  if (result.status === 'error') errorMsg = result.errorMsg ?? 'Errore sconosciuto.';
+}
+---
+
+<AdminLayout title="Nuovo articolo" userEmail={userEmail}>
+  <header class="admin-page-header">
+    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+      <a href="/admin/blog" class="admin-back-link">←</a>
+      <h1 class="admin-page-title" style="margin: 0;">Nuovo articolo</h1>
+    </div>
+    <p class="admin-page-subtitle">Racconta una storia, condividi un'ispirazione.</p>
+  </header>
+
+  {errorMsg && (
+    <div class="admin-alert admin-alert-error" style="margin-bottom: 1.5rem;">
+      {errorMsg}
+    </div>
+  )}
+
+  <PostForm mode="new" />
+
+  <style>
+    .admin-back-link {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: var(--admin-surface);
+      border: 1px solid var(--admin-border-strong);
+      color: var(--admin-ink-soft);
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .admin-back-link:hover { border-color: var(--admin-clay); color: var(--admin-clay); }
+  </style>
+</AdminLayout>

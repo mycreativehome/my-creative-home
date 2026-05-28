@@ -1,0 +1,13 @@
+---
+interface Props {
+  ornament?: string;
+}
+
+const { ornament = '✦' } = Astro.props;
+---
+
+<div class="container-page py-12 flex items-center justify-center gap-6 text-[color:var(--color-ink-soft)]/60">
+  <span class="flex-1 max-w-[200px] h-px bg-[color-mix(in_oklab,var(--color-ink)_12%,transparent)]"></span>
+  <span class="text-lg font-display text-[color:var(--color-clay)]">{ornament}</span>
+  <span class="flex-1 max-w-[200px] h-px bg-[color-mix(in_oklab,var(--color-ink)_12%,transparent)]"></span>
+</div>

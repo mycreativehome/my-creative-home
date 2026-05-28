@@ -1,0 +1,209 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/Button.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import {
+  getProductBySlug,
+  getRelatedProducts,
+  productName,
+  productTagline,
+  productDescription,
+  productCategory,
+  productMaterials,
+} from '../../lib/products';
+import { SITE } from '../../consts';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+
+const { slug } = Astro.params;
+const product = await getProductBySlug(slug!);
+
+if (!product) {
+  return Astro.redirect('/prodotti/');
+}
+
+const lang = 'it' as const;
+const name = productName(product, lang);
+const tagline = productTagline(product, lang);
+const description = productDescription(product, lang);
+const category = productCategory(product, lang);
+const materials = productMaterials(product, lang);
+
+const related = await getRelatedProducts(product.slug, lang, 3);
+const whatsapp = SITE.whatsapp.replace(/\D/g, '');
+const waMessage = encodeURIComponent(
+  `Ciao Simonetta! Vorrei informazioni su: ${name}`
+);
+const waLink = whatsapp ? `https://wa.me/${whatsapp}?text=${waMessage}` : null;
+const mainImage = product.images[0];
+const thumbs = product.images.slice(1);
+---
+
+<Layout
+  title={name}
+  description={`${tagline}. ${description.slice(0, 140)}...`}
+  ogImage={mainImage}
+>
+  <section class="container-page pt-10 pb-6">
+    <a href="/prodotti/" class="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-clay)] transition-colors mb-8">
+      <span aria-hidden="true">←</span>
+      Tutte le creazioni
+    </a>
+  </section>
+
+  <section class="container-page pb-24 grid lg:grid-cols-12 gap-12 lg:gap-16">
+    <div class="lg:col-span-7">
+      <div class="space-y-3">
+        <div class="aspect-[4/5] rounded-[var(--radius-card)] overflow-hidden bg-[color:var(--color-cream-dark)] shadow-[0_40px_80px_-40px_rgba(43,35,29,0.35)]">
+          <img
+            src={mainImage}
+            data-lightbox-item
+            data-lightbox-src={mainImage}
+            alt={name}
+            loading="eager"
+            class="w-full h-full object-cover brand-img"
+          />
+        </div>
+        {thumbs.length > 0 && (
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            {thumbs.map((img) => (
+              <div class="aspect-square rounded-md overflow-hidden bg-[color:var(--color-cream-dark)]">
+                <img
+                  src={img}
+                  data-lightbox-item
+                  data-lightbox-src={img}
+                  alt=""
+                  loading="lazy"
+                  class="w-full h-full object-cover brand-img hover:opacity-90 transition-opacity"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class="lg:col-span-5">
+      <div class="lg:sticky lg:top-28">
+        <div class="text-[10px] uppercase tracking-[0.3em] text-[color:var(--color-ink-soft)] mb-4">
+          {category}
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight mb-3">
+          {name}
+        </h1>
+
+        <p class="text-lg italic text-[color:var(--color-clay)] font-display mb-8">
+          {tagline}
+        </p>
+
+        <div class="mb-8 pb-8 border-b border-[color-mix(in_oklab,var(--color-ink)_10%,transparent)]">
+          <span class="text-sm text-[color:var(--color-ink-soft)]">Pezzo unico, fatto a mano · spedizione in Italia ed Europa</span>
+        </div>
+
+        <p class="text-[color:var(--color-ink-soft)] leading-relaxed mb-8">
+          {description}
+        </p>
+
+        <dl class="space-y-3 text-sm mb-10 pb-10 border-b border-[color-mix(in_oklab,var(--color-ink)_10%,transparent)]">
+          <div class="grid grid-cols-[110px_1fr] gap-4 items-baseline">
+            <dt class="text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)]">Materiali</dt>
+            <dd class="text-[color:var(--color-ink)]">{materials}</dd>
+          </div>
+          <div class="grid grid-cols-[110px_1fr] gap-4 items-baseline">
+            <dt class="text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)]">Dimensioni</dt>
+            <dd class="text-[color:var(--color-ink)]">{product.dimensions}</dd>
+          </div>
+          <div class="grid grid-cols-[110px_1fr] gap-4 items-baseline">
+            <dt class="text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)]">Spedizione</dt>
+            <dd class="text-[color:var(--color-ink)]">Italia ed Europa, confezione regalo su richiesta</dd>
+          </div>
+          <div class="grid grid-cols-[110px_1fr] gap-4 items-baseline">
+            <dt class="text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)]">Disponibilità</dt>
+            <dd class="text-[color:var(--color-ink)]">
+              {product.available ? (
+                <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green-600"></span>Pronta consegna</span>
+              ) : (
+                <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--color-ink-soft)]"></span>Su ordinazione (10-14 giorni)</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-wrap gap-3 mb-6">
+          {waLink && (
+            <Button href={waLink} target="_blank" rel="noopener" variant="primary">
+              Ordina su WhatsApp →
+            </Button>
+          )}
+          <Button href="/contatti/" variant="ghost">Scrivimi</Button>
+        </div>
+
+        <p class="text-xs text-[color:var(--color-ink-soft)] leading-relaxed">
+          Ogni pezzo è realizzato a mano. Piccole variazioni di colore o dettagli sono parte
+          dell'unicità del lavoro artigianale.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="container-page pt-16 pb-24 border-t border-[color-mix(in_oklab,var(--color-ink)_8%,transparent)]">
+      <SectionLabel number="02" label="Potrebbero piacerti" />
+      <div class="grid lg:grid-cols-12 gap-12 mb-12 reveal">
+        <h2 class="lg:col-span-8 text-3xl sm:text-4xl lg:text-5xl leading-tight tracking-tight">
+          Altre creature
+          <span class="display-italic text-[color:var(--color-clay)]"> da scoprire.</span>
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+        {related.map((p) => {
+          const rName = productName(p, lang);
+          const rCat = productCategory(p, lang);
+          return (
+            <a href={`/prodotti/${p.slug}/`} class="group">
+              <div class="aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-[color:var(--color-cream-dark)]">
+                <img src={p.images[0]} alt={rName} loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 brand-img" />
+              </div>
+              <div class="mt-4">
+                <div class="text-[10px] uppercase tracking-[0.2em] text-[color:var(--color-ink-soft)] mb-1">{rCat}</div>
+                <h3 class="text-xl font-display group-hover:text-[color:var(--color-clay)] transition-colors">{rName}</h3>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  {product.available && waLink && (
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[color:var(--color-cream)] border-t border-[color-mix(in_oklab,var(--color-ink)_10%,transparent)] backdrop-blur-md p-4 shadow-[0_-8px_30px_-20px_rgba(43,35,29,0.2)]">
+      <a
+        href={waLink}
+        target="_blank"
+        rel="noopener"
+        class="flex items-center justify-center gap-2 bg-[color:var(--color-clay)] text-[color:var(--color-cream)] py-3 rounded-full text-sm font-medium"
+      >
+        Scrivimi su WhatsApp →
+      </a>
+    </div>
+  )}
+
+  <Lightbox />
+
+  <script define:vars={{ slug: product.slug }}>
+    function trackProductView() {
+      if (window.mchTrack) {
+        window.mchTrack('product_view', { slug });
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', trackProductView);
+    } else {
+      trackProductView();
+    }
+  </script>
+</Layout>
