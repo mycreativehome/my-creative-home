@@ -5,6 +5,5 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "trailingSlash": true,
-  "cleanUrls": true,
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ':(exclude)studio'"
+  "cleanUrls": true
 }

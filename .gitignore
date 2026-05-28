@@ -26,6 +26,9 @@ studio/.sanity/
 # instagram dump (private content)
 instagram_dump/
 
+# migration dump (contains secrets and account-migration data)
+migration-dump/
+
 # macOS-specific files
 .DS_Store
 
