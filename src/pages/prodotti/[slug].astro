@@ -16,7 +16,7 @@ import {
 } from '../../lib/products';
 import { SITE } from '../../consts';
 
-Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
 
 const { slug } = Astro.params;
 const product = await getProductBySlug(slug!);

@@ -6,7 +6,7 @@ import { useTranslations } from '../../i18n/utils';
 import { getPublishedPosts, postTitle, postExcerpt } from '../../lib/posts';
 import { SITE } from '../../consts';
 
-Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
 
 const lang = 'en' as const;
 const t = useTranslations(lang);

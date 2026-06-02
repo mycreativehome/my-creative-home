@@ -11,7 +11,7 @@ export interface ContentBlock {
 
 let memo: Map<string, ContentBlock> | null = null;
 let memoAt = 0;
-const MEMO_TTL_MS = 5 * 60 * 1000;
+const MEMO_TTL_MS = 30 * 1000;
 
 export async function getAllContent(force = false): Promise<Map<string, ContentBlock>> {
   const now = Date.now();

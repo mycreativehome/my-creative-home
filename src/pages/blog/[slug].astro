@@ -7,7 +7,7 @@ import { useTranslations } from '../../i18n/utils';
 import { getPostBySlug, postTitle, postExcerpt, postBody, estimateReadTimeFromTiptap } from '../../lib/posts';
 import { tiptapToHTML } from '../../lib/tiptap-render';
 
-Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');
 
 const { slug } = Astro.params;
 const post = await getPostBySlug(slug!);

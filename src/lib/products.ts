@@ -50,8 +50,7 @@ function localToProduct(p: LocalProduct, idx: number): Product {
 
 let memo: Product[] | null = null;
 let memoAt = 0;
-// Admin save calls clearProductsCache(), so a long TTL is safe for public hits.
-const MEMO_TTL_MS = 5 * 60 * 1000;
+const MEMO_TTL_MS = 30 * 1000;
 
 export async function getAllProducts(force = false): Promise<Product[]> {
   const now = Date.now();

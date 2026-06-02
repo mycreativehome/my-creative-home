@@ -20,8 +20,7 @@ export interface Post {
 
 let memoList: Post[] | null = null;
 let memoListAt = 0;
-// Admin save calls clearPostsCache(), so a long TTL is safe for public hits.
-const MEMO_TTL_MS = 5 * 60 * 1000;
+const MEMO_TTL_MS = 30 * 1000;
 
 export async function getPublishedPosts(force = false): Promise<Post[]> {
   const now = Date.now();
