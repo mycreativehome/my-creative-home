@@ -6,13 +6,13 @@ import { createServerSupabase, supabaseEnabled } from '../../lib/supabase';
 
 type Status = 'idle' | 'sent' | 'error' | 'loggedin';
 let status: Status = 'idle';
-let mode: 'magic' | 'password' = 'magic';
+let mode: 'magic' | 'password' = 'password';
 let errorMsg = '';
 let sentToEmail = '';
 
 const nextParam = Astro.url.searchParams.get('next') ?? '/admin';
 const modeParam = Astro.url.searchParams.get('mode');
-if (modeParam === 'password') mode = 'password';
+if (modeParam === 'magic') mode = 'magic';
 
 if (Astro.request.method === 'POST') {
   if (!supabaseEnabled) {
@@ -21,7 +21,7 @@ if (Astro.request.method === 'POST') {
   } else {
     try {
       const formData = await Astro.request.formData();
-      const submittedMode = String(formData.get('mode') ?? 'magic');
+      const submittedMode = String(formData.get('mode') ?? 'password');
       mode = submittedMode === 'password' ? 'password' : 'magic';
       const email = String(formData.get('email') ?? '').trim().toLowerCase();
       const password = String(formData.get('password') ?? '');
@@ -147,10 +147,10 @@ if (Astro.request.method === 'POST') {
           </button>
 
           <div class="login-switch">
-            {mode === 'magic' ? (
-              <a href="/admin/login?mode=password">Accedi con password →</a>
+            {mode === 'password' ? (
+              <a href="/admin/login?mode=magic">Accedi con magic link →</a>
             ) : (
-              <a href="/admin/login">← Torna al link via email</a>
+              <a href="/admin/login">← Torna al login con password</a>
             )}
           </div>
         </form>
