@@ -10,8 +10,9 @@ const t = useTranslations(lang);
 const content = await getAllContent();
 const aboutKicker = getContent(content, 'about.kicker', lang, 'Creative from the start');
 const aboutIntro = getContent(content, 'about.intro_paragraph', lang,
-  'Welcome to my "creative home", a place where, as always, we create with our hands and our imagination.');
-const aboutClosing = getContent(content, 'about.closing', lang, 'Thank you for your visit.');
+  'Welcome to my creative home, a place where, as always, ideas, emotions and little dreams take shape through hands and imagination.');
+const aboutClosing = getContent(content, 'about.closing', lang,
+  'Every creation comes to life slowly, among ideas, experiments and care for the details. My wish is that it brings whoever meets it a genuine emotion and a touch of wonder.');
 ---
 
 <Layout title={t('about.title')}>
@@ -32,29 +33,27 @@ const aboutClosing = getContent(content, 'about.closing', lang, 'Thank you for y
         <div class="space-y-5 text-lg text-[color:var(--color-ink-soft)] leading-relaxed">
           <p>{aboutIntro}</p>
           <p>
-            I grew up in a small village in the Veneto countryside, where time was
-            measured by nature and by the soft click of knitting needles and crochet
-            hooks in the company of my dear grandmothers.
+            I grew up in a small village in the Veneto countryside, where time was set
+            by the rhythms of nature and accompanied by the click of the knitting needles
+            and crochet hooks of my beloved grandmothers. Ever since I was a child I
+            watched in wonder as their hands turned simple threads into something unique —
+            and from those first attempts, full of satisfaction and discovery, my hands
+            have never stopped creating.
           </p>
           <p>
-            Since then my hands have always been in motion — from knitting to embroidery,
-            from ceramics to jewellery making — every new technique captured me until
-            I had to learn it inside out.
+            After moving to Bergamo for love, I always tried to carve out a space of my
+            own for creativity. From dried-flower arranging to embroidery, from ceramics
+            to jewellery making, every new technique fascinated me and pushed me to
+            explore it more deeply.
           </p>
           <p>
-            <strong class="text-[color:var(--color-ink)] font-medium">My Creative Home</strong>
-            was born first as a blog, where you'd find me and my many creations, which
-            over time focused on home decoration and the magical world of gnomes —
-            small, original, carefully crafted creatures.
+            Over time my creative path drew ever closer to the magical world of gnomes
+            and to decorations inspired by nature. Since then I've been making small,
+            unique creatures, each with its own character and its own story.
           </p>
           <p>
-            <strong class="text-[color:var(--color-ink)] font-medium">My Creative Home</strong>
-            reflects my love for family, my passion and interest in the home — that
-            unique, wonderful place where we all love to take shelter.
-          </p>
-          <p>
-            Here you'll find a selection of gnomes and objects in colours inspired by
-            nature and tranquillity, made to keep your home warm and welcoming.
+            I love gnomes for what they represent: their bond with nature, their
+            simplicity, and that little touch of magic that brings a smile.
           </p>
           <p class="text-[color:var(--color-ink)]">{aboutClosing}</p>
         </div>

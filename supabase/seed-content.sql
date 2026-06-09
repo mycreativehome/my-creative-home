@@ -54,14 +54,14 @@ INSERT INTO content_blocks (key, value_it, value_en, description) VALUES
   ),
   (
     'about.intro_paragraph',
-    'Benvenuti nella mia "creative home", nella quale, da sempre, si crea con le mani e con la fantasia.',
-    'Welcome to my "creative home", where I''ve always made things with my hands and my imagination.',
+    'Benvenuto/a nella mia casa creativa, un luogo dove, da sempre, prendono forma idee, emozioni e piccoli sogni attraverso le mani e la fantasia.',
+    'Welcome to my creative home, a place where, as always, ideas, emotions and little dreams take shape through hands and imagination.',
     'Pagina Chi sono — primo paragrafo (apertura)'
   ),
   (
     'about.closing',
-    'Grazie di essere passato di qui.',
-    'Thank you for stopping by.',
+    'Ogni creazione nasce lentamente, tra idee, prove e cura per i dettagli. Il mio desiderio è che possa regalare a chi la incontra un''emozione autentica e un pizzico di meraviglia.',
+    'Every creation comes to life slowly, among ideas, experiments and care for the details. My wish is that it brings whoever meets it a genuine emotion and a touch of wonder.',
     'Pagina Chi sono — chiusura'
   )
 ON CONFLICT (key) DO UPDATE SET

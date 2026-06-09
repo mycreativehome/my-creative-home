@@ -19,14 +19,14 @@ export const ui = {
 
     'shop.title': 'Gli gnomi',
     'shop.lead':
-      "Ogni gnomo nasce qui, sul mio tavolo, tra ritagli di stoffa, gomitoli di lana e tante prove. Nessuno è uguale a un altro — passano dalle mie mani uno per uno.",
+      'Ogni gnomo nasce nel mio piccolo laboratorio, tra ritagli di stoffa, gomitoli di lana e tante prove. Nessuno è uguale all’altro, ciascuno prende forma lentamente e trova la propria personalità.',
     'shop.orderCta': 'Ordina su WhatsApp',
     'shop.contactCta': 'Scrivimi',
     'shop.shippingNote': 'Spedisco in tutta Italia e in Europa',
 
     'blog.title': 'Diario',
     'blog.lead':
-      'Cosa sto cucendo, dove trovo le idee, i pasticci e le belle sorprese del laboratorio. Scrivo quando ho qualcosa da raccontare, non per riempire.',
+      'Cosa sto cucendo: tra fili, idee e piccoli imprevisti nascono le mie creazioni. Qui raccolgo storie del laboratorio, quando sento il bisogno di raccontarle.',
     'blog.readMore': 'Leggi tutto',
     'blog.readTime': 'min di lettura',
 

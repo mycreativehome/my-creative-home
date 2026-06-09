@@ -10,8 +10,9 @@ const t = useTranslations(lang);
 const content = await getAllContent();
 const aboutKicker = getContent(content, 'about.kicker', lang, 'Creativa da sempre');
 const aboutIntro = getContent(content, 'about.intro_paragraph', lang,
-  'Benvenuti nella mia "creative home", nella quale, da sempre, si crea con le mani e con la fantasia.');
-const aboutClosing = getContent(content, 'about.closing', lang, 'Grazie per la tua visita.');
+  'Benvenuto/a nella mia casa creativa, un luogo dove, da sempre, prendono forma idee, emozioni e piccoli sogni attraverso le mani e la fantasia.');
+const aboutClosing = getContent(content, 'about.closing', lang,
+  'Ogni creazione nasce lentamente, tra idee, prove e cura per i dettagli. Il mio desiderio è che possa regalare a chi la incontra un\'emozione autentica e un pizzico di meraviglia.');
 ---
 
 <Layout title={t('about.title')}>
@@ -33,28 +34,26 @@ const aboutClosing = getContent(content, 'about.closing', lang, 'Grazie per la t
           <p>{aboutIntro}</p>
           <p>
             Sono cresciuta in un piccolo paese della campagna veneta, dove il tempo era
-            scandito dalla natura e dal ticchettio dei ferri a maglia e dell'uncinetto
-            in compagnia delle mie care nonne.
+            scandito dai ritmi della natura e accompagnato dal ticchettio dei ferri da
+            maglia e dall'uncinetto delle mie amate nonne. Fin da bambina ho osservato
+            meravigliata le loro mani trasformare semplici fili in qualcosa di unico e,
+            da quei primi approcci, ricchi di soddisfazione e di scoperta, le mie mani
+            non hanno mai smesso di creare.
           </p>
           <p>
-            Da allora le mie mani sono sempre state in movimento, dalla maglia al ricamo,
-            dalla ceramica alla creazione di bijoux: ogni nuova tecnica mi catturava
-            fino a volerla conoscere a fondo.
+            Dopo essermi trasferita a Bergamo per amore, ho sempre cercato di ritagliarmi
+            uno spazio dedicato alla creatività. Dalla composizione di fiori essiccati al
+            ricamo, dalla ceramica alla creazione di bijoux, ogni nuova tecnica mi
+            affascinava e mi spingeva a conoscerla più a fondo.
           </p>
           <p>
-            <strong class="text-[color:var(--color-ink)] font-medium">My Creative Home</strong>
-            nasce dapprima come blog, dietro il quale ci sono io con le mie più svariate
-            creazioni, che si sono poi focalizzate sulla decorazione della casa e sul
-            magico mondo degli gnomi, realizzando piccole creature curate ed originali.
+            Con il tempo il mio percorso creativo si è avvicinato sempre più al magico
+            mondo degli gnomi e a decorazioni ispirate alla natura. Da allora creo piccole
+            creature uniche, ognuna con il proprio carattere e la propria storia.
           </p>
           <p>
-            <strong class="text-[color:var(--color-ink)] font-medium">My Creative Home</strong>
-            rispecchia il mio amore per la famiglia, la mia passione e il mio interesse
-            per la casa, quel posto unico e meraviglioso dove tutti amiamo rifugiarci.
-          </p>
-          <p>
-            Qui troverai un assortimento di gnomi e oggetti dai colori ispirati alla natura
-            e al relax, utili per rendere la tua casa calda e accogliente.
+            Amo gli gnomi per ciò che rappresentano: il loro legame con la natura, la
+            semplicità e quella piccola magia che sa far sorridere.
           </p>
           <p class="text-[color:var(--color-ink)]">{aboutClosing}</p>
         </div>
